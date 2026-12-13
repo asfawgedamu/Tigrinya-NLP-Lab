@@ -83,7 +83,7 @@ export const ModerationPanel: React.FC<Props> = ({ isDark, reports, loadError })
       <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
         {(['All', 'Pending Validation', 'Approved', 'Rejected'] as const).map((f) => (
           <button key={f} type="button" onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 rounded-[4px] border transition cursor-pointer ${filter === f ? 'bg-cyan-400 text-slate-950 border-cyan-400 font-bold' : isDark ? 'bg-slate-950 border-slate-800 text-[#9DB0AE]' : 'bg-[#ECEFEA] border-[#C5CEC8] text-[#516064]'}`}>
+            className={`px-3 py-1.5 rounded-[4px] border transition cursor-pointer ${filter === f ? 'bg-cyan-400 text-slate-950 border-cyan-400 font-bold' : isDark ? 'bg-slate-950 border-slate-800 text-[#9DB0AE]' : 'bg-[#f3f2ef] border-[#C5CEC8] text-[#516064]'}`}>
             {f} ({f === 'All' ? reports.length : reports.filter((r) => r.status === f).length})
           </button>
         ))}

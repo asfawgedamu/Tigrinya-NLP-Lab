@@ -47,6 +47,36 @@ export const SocialBadges: React.FC<SocialBadgesProps> = ({ className = '' }) =>
         />
       </a>
 
+      {/* X (Twitter) Badge */}
+      <a 
+        href="https://x.com/asfawgedamu" 
+        target="_blank" 
+        rel="noopener noreferrer"
+        className="transition-transform hover:-translate-y-0.5"
+        title="Follow on X"
+      >
+        <img 
+          src="https://img.shields.io/badge/X-000000?style=for-the-badge&logo=x&logoColor=white" 
+          alt="X" 
+          className="h-7 rounded-[4px] shadow-2xs"
+        />
+      </a>
+
+      {/* Facebook Badge */}
+      <a 
+        href="https://web.facebook.com/asfawgedamu" 
+        target="_blank" 
+        rel="noopener noreferrer"
+        className="transition-transform hover:-translate-y-0.5"
+        title="Connect on Facebook"
+      >
+        <img 
+          src="https://img.shields.io/badge/Facebook-1877F2?style=for-the-badge&logo=facebook&logoColor=white" 
+          alt="Facebook" 
+          className="h-7 rounded-[4px] shadow-2xs"
+        />
+      </a>
+
       {/* Email Badge (triggers mailto, takes user into email app without displaying raw email text) */}
       <a 
         href={mailtoLink}

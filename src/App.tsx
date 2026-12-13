@@ -46,7 +46,7 @@ export default function App() {
     <div className={`min-h-screen flex flex-col font-sans transition-colors duration-150 ${
       isDark 
         ? 'bg-slate-950 text-slate-100' 
-        : 'bg-[#ECEFEA] text-[#17262A]'
+        : 'bg-[#f3f2ef] text-[#17262A]'
     }`}>
       
       {/* Navigation Header (Home, Projects, Resume, Code, Contact) */}

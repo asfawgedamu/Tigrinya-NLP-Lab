@@ -36,15 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
           
-          {/* Brand Name */}
-          <button
-            onClick={() => handleSelectTab('home')}
-            className={`font-serif text-xl sm:text-2xl font-bold tracking-tight transition-colors cursor-pointer text-left ${
-              isDark ? 'text-slate-100 hover:text-teal-300' : 'text-slate-900 hover:text-[#0A66C2]'
-            }`}
-          >
-            Asfaw Gedamu
-          </button>
+
 
           {/* Desktop Navigation Links */}
           <div className="hidden md:flex items-center gap-6 text-base">
@@ -135,7 +127,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className={`md:hidden border-t px-4 py-3 space-y-1 ${
-          isDark ? 'border-slate-800 bg-slate-950' : 'border-[#C5CEC8] bg-[#ECEFEA]'
+          isDark ? 'border-slate-800 bg-slate-950' : 'border-[#C5CEC8] bg-[#f3f2ef]'
         }`}>
           {navLinks.map((item) => {
             const isActive = activeTab === item.id;

@@ -324,7 +324,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                     ? 'bg-cyan-400 text-white border-cyan-400'
                     : isDark
                     ? 'bg-slate-950 border-slate-800 text-[#9DB0AE]'
-                    : 'bg-[#ECEFEA] border-[#C5CEC8] text-[#516064]'
+                    : 'bg-[#f3f2ef] border-[#C5CEC8] text-[#516064]'
                 }`}
               >
                 3-Way Parallel
@@ -336,7 +336,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                     ? 'bg-cyan-400 text-white border-cyan-400'
                     : isDark
                     ? 'bg-slate-950 border-slate-800 text-[#9DB0AE]'
-                    : 'bg-[#ECEFEA] border-[#C5CEC8] text-[#516064]'
+                    : 'bg-[#f3f2ef] border-[#C5CEC8] text-[#516064]'
                 }`}
               >
                 Stacked Cards
@@ -721,7 +721,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
 
       {/* Attribution footer card */}
       <div className={`p-4 rounded-[6px] border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs ${
-        isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#ECEFEA] border-[#C5CEC8]'
+        isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#f3f2ef] border-[#C5CEC8]'
       }`}>
         <div className="flex items-center gap-2">
           <Info className="w-4 h-4 text-cyan-400 flex-shrink-0" />

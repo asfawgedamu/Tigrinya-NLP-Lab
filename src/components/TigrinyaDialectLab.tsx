@@ -940,7 +940,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                             className={`px-2 py-0.5 rounded-[3px] font-serif text-xs font-medium border ${
                               isDark 
                                 ? 'bg-slate-950 border-slate-800 text-[#E6ECE8]' 
-                                : 'bg-[#ECEFEA] border-[#C5CEC8] text-[#17262A]'
+                                : 'bg-[#f3f2ef] border-[#C5CEC8] text-[#17262A]'
                             }`}
                           >
                             {tok}
@@ -1105,7 +1105,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                             className={`px-2.5 py-1 rounded-[3px] font-mono text-xs border transition cursor-pointer ${
                               singleResult.predictedVariety === v
                                 ? 'bg-cyan-400 text-white border-cyan-400'
-                                : isDark ? 'bg-slate-950 border-slate-800 text-[#9DB0AE] hover:text-[#E6ECE8]' : 'bg-[#ECEFEA] border-[#C5CEC8] text-[#516064]'
+                                : isDark ? 'bg-slate-950 border-slate-800 text-[#9DB0AE] hover:text-[#E6ECE8]' : 'bg-[#f3f2ef] border-[#C5CEC8] text-[#516064]'
                             }`}
                           >
                             {v}
@@ -1185,7 +1185,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
 
             {fileName && (
               <div className={`p-3 rounded-[4px] border flex items-center justify-between text-xs font-mono ${
-                isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#ECEFEA] border-[#C5CEC8]'
+                isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#f3f2ef] border-[#C5CEC8]'
               }`}>
                 <div className="flex items-center gap-2">
                   <FileText className="w-4 h-4 text-cyan-400" />
@@ -1340,7 +1340,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
 
       {/* Citations and Research Attribution Card */}
       <div className={`p-4 rounded-[6px] border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs ${
-        isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#ECEFEA] border-[#C5CEC8]'
+        isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#f3f2ef] border-[#C5CEC8]'
       }`}>
         <div className="flex items-center gap-2">
           <Info className="w-4 h-4 text-cyan-400 flex-shrink-0" />
