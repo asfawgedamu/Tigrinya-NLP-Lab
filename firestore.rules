@@ -1,19 +1,16 @@
 rules_version = '2';
 
-// Replace the address below with the Google account you use to sign in as author/admin.
-// Only that verified account can moderate reports, reply as "Author", and delete content.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email_verified == true
         && request.auth.token.email == 'asfawg@gmail.com';
     }
 
     function isText(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
 
-    // ---- Comments: anyone reads and posts; anyone can add exactly one upvote; admin deletes ----
+    // ---- Comments & Votes ----
     function validComment(d) {
       return d.keys().hasAll(['author', 'category', 'text', 'upvotes', 'createdAt'])
         && d.keys().hasOnly(['author', 'affiliation', 'category', 'text', 'upvotes', 'createdAt'])
@@ -27,16 +24,21 @@ service cloud.firestore {
 
     match /comments/{commentId} {
       allow read: if true;
-      // Visitors must start at 0 upvotes; the admin may publish featured comments with a starting count.
       allow create: if (validComment(request.resource.data) && request.resource.data.upvotes == 0) || isAdmin();
       allow update: if (
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['upvotes'])
           && request.resource.data.upvotes == resource.data.upvotes + 1
         ) || isAdmin();
       allow delete: if isAdmin();
+
+      match /votes/{voteId} {
+        allow read: if true;
+        allow create: if request.auth != null && request.auth.uid == voteId && request.resource.data.createdAt == request.time;
+        allow delete: if isAdmin();
+      }
     }
 
-    // ---- Replies: anyone can reply; only the admin can post as the Author ----
+    // ---- Replies ----
     function validReply(d) {
       return d.keys().hasOnly(['commentId', 'author', 'text', 'isOwner', 'createdAt'])
         && d.keys().hasAll(['commentId', 'author', 'text', 'isOwner', 'createdAt'])
@@ -56,7 +58,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // ---- Misclassification reports: anyone can submit; only the admin can read and review ----
+    // ---- Misclassification Reports ----
     function validReport(d) {
       return d.keys().hasAll(['text', 'predicted', 'correct', 'status', 'timestamp', 'createdAt'])
         && d.keys().hasOnly(['text', 'predicted', 'errorType', 'correct', 'notes', 'timestamp', 'createdAt', 'status'])
@@ -79,6 +81,24 @@ service cloud.firestore {
         && (!('moderatorComment' in request.resource.data)
             || (request.resource.data.moderatorComment is string && request.resource.data.moderatorComment.size() <= 1000));
       allow delete: if isAdmin();
+    }
+
+    // ---- Rate Limits (limits/{uid}) ----
+    match /limits/{uid} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // ---- Blocked Users (blocked/{uid}) ----
+    match /blocked/{uid} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---- App Settings (settings/{settingId}) ----
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
   }
 }
