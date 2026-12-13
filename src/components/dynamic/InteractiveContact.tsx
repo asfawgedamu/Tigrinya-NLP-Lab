@@ -72,8 +72,8 @@ export const InteractiveContact: React.FC = () => {
         isDark ? 'border-slate-800 bg-slate-900/80 text-white' : 'border-slate-300 bg-white text-slate-900'
       }`}>
         <div>
-          <div className="text-xs font-mono mb-1 text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+          <div className="text-xs font-mono mb-1 text-rose-400 uppercase tracking-wider flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-rose-400" />
             <span>Direct Communication Channel</span>
           </div>
           <h1 className={`font-serif text-3xl sm:text-4xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -133,7 +133,7 @@ export const InteractiveContact: React.FC = () => {
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 autoComplete="given-name"
-                className={`w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition shadow-inner ${
+                className={`w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-rose-400 transition shadow-inner ${
                   isDark ? 'bg-slate-950 border-slate-800 text-white placeholder-slate-500' : 'bg-white border-slate-300 text-slate-900 placeholder-slate-400'
                 }`}
                 placeholder="Enter first name..."
@@ -150,7 +150,7 @@ export const InteractiveContact: React.FC = () => {
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 autoComplete="family-name"
-                className={`w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition shadow-inner ${
+                className={`w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-rose-400 transition shadow-inner ${
                   isDark ? 'bg-slate-950 border-slate-800 text-white placeholder-slate-500' : 'bg-white border-slate-300 text-slate-900 placeholder-slate-400'
                 }`}
                 placeholder="Enter last name..."
@@ -169,7 +169,7 @@ export const InteractiveContact: React.FC = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
-              className={`w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition shadow-inner ${
+              className={`w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-rose-400 transition shadow-inner ${
                 isDark ? 'bg-slate-950 border-slate-800 text-white placeholder-slate-500' : 'bg-white border-slate-300 text-slate-900 placeholder-slate-400'
               }`}
               placeholder="name@organization.com"
@@ -186,7 +186,7 @@ export const InteractiveContact: React.FC = () => {
               required
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className={`w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition shadow-inner ${
+              className={`w-full border rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-rose-400 transition shadow-inner ${
                 isDark ? 'bg-slate-950 border-slate-800 text-white placeholder-slate-500' : 'bg-white border-slate-300 text-slate-900 placeholder-slate-400'
               }`}
               placeholder="Research collaboration or training inquiry..."
@@ -203,7 +203,7 @@ export const InteractiveContact: React.FC = () => {
               rows={6}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className={`w-full border rounded-xl p-3.5 text-sm focus:outline-none focus:border-cyan-400 transition leading-relaxed shadow-inner ${
+              className={`w-full border rounded-xl p-3.5 text-sm focus:outline-none focus:border-rose-400 transition leading-relaxed shadow-inner ${
                 isDark ? 'bg-slate-950 border-slate-800 text-white placeholder-slate-500' : 'bg-white border-slate-300 text-slate-900 placeholder-slate-400'
               }`}
               placeholder="Write your message or inquiry here..."
@@ -215,7 +215,7 @@ export const InteractiveContact: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 bg-cyan-400 hover:bg-cyan-300 text-slate-950 px-6 py-3 rounded-xl font-bold text-xs font-mono uppercase tracking-wider transition cursor-pointer disabled:opacity-50 shadow-lg shadow-cyan-400/20 hover:scale-[1.02]"
+              className="inline-flex items-center gap-2 bg-rose-400 hover:bg-rose-300 text-slate-950 px-6 py-3 rounded-xl font-bold text-xs font-mono uppercase tracking-wider transition cursor-pointer disabled:opacity-50 shadow-lg shadow-rose-400/20 hover:scale-[1.02]"
             >
               <Send className="w-4 h-4" />
               <span>{isSubmitting ? 'Transmitting...' : 'Send Message'}</span>

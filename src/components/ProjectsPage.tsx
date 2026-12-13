@@ -21,7 +21,7 @@ export const ProjectsPage: React.FC = () => {
       <div className={`p-4 sm:p-8 rounded-2xl border backdrop-blur-xl shadow-xl space-y-2 ${
         isDark ? 'border-slate-800 bg-slate-900/80 text-white' : 'border-slate-300 bg-white text-slate-900'
       }`}>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 mb-1">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/30 mb-1">
           <span>Peer-Reviewed Research &amp; Interactive AI Labs</span>
         </div>
         <h1 className="font-serif text-3xl sm:text-4xl font-extrabold tracking-tight">
@@ -38,7 +38,7 @@ export const ProjectsPage: React.FC = () => {
       }`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-inherit">
           <div>
-            <div className="inline-block px-3 py-1 rounded text-xs font-mono font-bold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 mb-2">
+            <div className="inline-block px-3 py-1 rounded text-xs font-mono font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 mb-2">
               Primary Research Lab · OpenReview kiG8qiUFm2u · 92.98% Char-CNN accuracy
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold">
@@ -107,19 +107,19 @@ export const ProjectsPage: React.FC = () => {
             <div 
               onClick={() => setActiveSecondaryModule('nlp')}
               className={`p-5 rounded-2xl border transition cursor-pointer group ${
-                isDark ? 'border-slate-800 bg-slate-900/60 hover:border-cyan-500/50' : 'border-slate-300 bg-white hover:border-cyan-600 shadow-md'
+                isDark ? 'border-slate-800 bg-slate-900/60 hover:border-rose-500/50' : 'border-slate-300 bg-white hover:border-rose-600 shadow-md'
               }`}
             >
-              <h4 className="font-serif font-bold text-base group-hover:text-cyan-400 transition-colors">Benchmarks &amp; Ge&apos;ez Fidel</h4>
+              <h4 className="font-serif font-bold text-base group-hover:text-rose-400 transition-colors">Benchmarks &amp; Ge&apos;ez Fidel</h4>
               <p className={`text-xs mt-1 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Explore character consonant &amp; vowel matrix and model accuracy scores.</p>
             </div>
             <div 
               onClick={() => setActiveSecondaryModule('data-portal')}
               className={`p-5 rounded-2xl border transition cursor-pointer group ${
-                isDark ? 'border-slate-800 bg-slate-900/60 hover:border-cyan-500/50' : 'border-slate-300 bg-white hover:border-cyan-600 shadow-md'
+                isDark ? 'border-slate-800 bg-slate-900/60 hover:border-rose-500/50' : 'border-slate-300 bg-white hover:border-rose-600 shadow-md'
               }`}
             >
-              <h4 className="font-serif font-bold text-base group-hover:text-cyan-400 transition-colors">Sample Corpus</h4>
+              <h4 className="font-serif font-bold text-base group-hover:text-rose-400 transition-colors">Sample Corpus</h4>
               <p className={`text-xs mt-1 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Browse the 52 verified parallel texts in all three varieties, send any text to the Lab, or export the data.</p>
             </div>
           </div>

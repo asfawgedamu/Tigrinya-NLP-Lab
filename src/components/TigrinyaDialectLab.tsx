@@ -74,13 +74,13 @@ const VARIETY_INFO: Record<DialectVariety, {
     name: 'Variety Z (Standard)',
     region: 'Predominantly Central and Western Tigray (not geographically exclusive)',
     description: 'Characterized by relative/nominal prefixes starting with ዝ- / ዘ- / ን- /-ን (e.g. ዝወሰዶ, ዘየልመዖ, ዝበልዕ), auxiliary verb compounding (ኣለና, ዘሎ/ዘላ/ዘለው/ዘለዋ), and standard academic/media orthography.',
-    representativeColor: 'text-cyan-400'
+    representativeColor: 'text-rose-400'
   },
   'Variety L': {
     name: 'Variety L (Enderta/Mekelle)',
     region: 'Around Mekelle (Enderta), Seharti-Samre, Dogua Tembien, Bora-Selewa',
     description: 'Characterized by relative/nominal prefixes starting with ል- / ለ- (e.g. ልነበሩ, ልኹሉ), [ይ] as a word connector instead of [ን], and existential markers ለሎ / ለላ / ለለው / ለለዋ (masculine/feminine/plural).',
-    representativeColor: 'text-amber-500'
+    representativeColor: 'text-rose-500'
   },
   'Variety D': {
     name: 'Variety D (Rayya)',
@@ -494,7 +494,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
               onClick={() => setActiveTabMode('single')}
               className={`px-4 py-2 rounded-[4px] text-xs font-mono font-medium transition-colors cursor-pointer border ${
                 activeTabMode === 'single'
-                  ? 'bg-cyan-400 text-white border-cyan-400'
+                  ? 'bg-rose-400 text-white border-rose-400'
                   : isDark 
                     ? 'bg-slate-950 border-slate-800 text-[#9DB0AE] hover:text-[#E6ECE8]' 
                     : 'bg-white border-[#C5CEC8] text-[#516064] hover:text-[#17262A]'
@@ -506,7 +506,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
               onClick={() => setActiveTabMode('batch')}
               className={`px-4 py-2 rounded-[4px] text-xs font-mono font-medium transition-colors cursor-pointer border ${
                 activeTabMode === 'batch'
-                  ? 'bg-cyan-400 text-white border-cyan-400'
+                  ? 'bg-rose-400 text-white border-rose-400'
                   : isDark 
                     ? 'bg-slate-950 border-slate-800 text-[#9DB0AE] hover:text-[#E6ECE8]' 
                     : 'bg-white border-[#C5CEC8] text-[#516064] hover:text-[#17262A]'
@@ -519,7 +519,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
               onClick={() => setActiveTabMode('admin-moderation')}
               className={`px-4 py-2 rounded-[4px] text-xs font-mono font-medium transition-colors cursor-pointer border flex items-center gap-1.5 ${
                 activeTabMode === 'admin-moderation'
-                  ? 'bg-cyan-400 text-white border-cyan-400'
+                  ? 'bg-rose-400 text-white border-rose-400'
                   : isDark 
                     ? 'bg-slate-950 border-slate-800 text-[#9DB0AE] hover:text-[#E6ECE8]' 
                     : 'bg-white border-[#C5CEC8] text-[#516064] hover:text-[#17262A]'
@@ -527,7 +527,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
             >
               <span>Admin</span>
               {isAdmin && pendingReports > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-bold text-[10px]">
+                <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-slate-950 font-bold text-[10px]">
                   {pendingReports}
                 </span>
               )}
@@ -537,7 +537,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
               onClick={() => setActiveTabMode('visitor-comments')}
               className={`px-4 py-2 rounded-[4px] text-xs font-mono font-medium transition-colors cursor-pointer border flex items-center gap-1.5 ${
                 activeTabMode === 'visitor-comments'
-                  ? 'bg-cyan-400 text-white border-cyan-400'
+                  ? 'bg-rose-400 text-white border-rose-400'
                   : isDark 
                     ? 'bg-slate-950 border-slate-800 text-[#9DB0AE] hover:text-[#E6ECE8]' 
                     : 'bg-white border-[#C5CEC8] text-[#516064] hover:text-[#17262A]'
@@ -571,7 +571,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
               }`}>
                 Load Verified Research Samples:
               </span>
-              <span className="text-[11px] font-mono text-cyan-400">
+              <span className="text-[11px] font-mono text-rose-400">
                 Click to Test
               </span>
             </div>
@@ -588,8 +588,8 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                   className={`p-2.5 text-left rounded-[4px] text-xs transition border cursor-pointer ${
                     inputText === sample.text
                       ? isDark 
-                        ? 'bg-slate-950 border-cyan-300 text-[#E6ECE8]' 
-                        : 'bg-white border-cyan-400 text-[#17262A] shadow-2xs'
+                        ? 'bg-slate-950 border-rose-300 text-[#E6ECE8]' 
+                        : 'bg-white border-rose-400 text-[#17262A] shadow-2xs'
                       : isDark
                         ? 'bg-slate-950/50 border-slate-800 text-[#9DB0AE] hover:text-[#E6ECE8]'
                         : 'bg-white/80 border-[#C5CEC8] text-[#516064] hover:text-[#17262A]'
@@ -597,7 +597,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                 >
                   <div className="font-semibold text-[11px] flex items-center justify-between">
                     <span>{sample.title}</span>
-                    <span className="font-mono text-[10px] text-cyan-400">{sample.variety}</span>
+                    <span className="font-mono text-[10px] text-rose-400">{sample.variety}</span>
                   </div>
                   <div className={`font-serif text-xs truncate mt-1 ${isDark ? 'text-[#E6ECE8]' : 'text-[#17262A]'}`}>
                     {sample.text}
@@ -617,7 +617,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
               </span>
               <span className={`text-[11px] font-mono ${
                 tdi.status === 'ready' ? (isDark ? 'text-emerald-400' : 'text-emerald-700')
-                : tdi.status === 'error' ? 'text-red-500' : (isDark ? 'text-amber-300' : 'text-amber-700')
+                : tdi.status === 'error' ? 'text-red-500' : (isDark ? 'text-rose-300' : 'text-rose-700')
               }`}>
                 {tdi.status === 'ready' ? 'Loaded · runs in your browser' : tdi.status === 'error' ? 'Model unavailable' : 'Loading model…'}
               </span>
@@ -654,7 +654,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                   research results and are not served in this demo.
                 </p>
                 <details className="text-[11px]">
-                  <summary className={`cursor-pointer ${isDark ? 'text-cyan-400' : 'text-cyan-700'}`}>Known limitations</summary>
+                  <summary className={`cursor-pointer ${isDark ? 'text-rose-400' : 'text-rose-700'}`}>Known limitations</summary>
                   <ul className={`list-disc pl-5 mt-1 space-y-1 ${isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}`}>
                     {tdi.card.limitations.map((l) => <li key={l}>{l}</li>)}
                   </ul>
@@ -665,7 +665,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
 
           {/* Language Validation Banner */}
           {validationWarning && (
-            <div className={`p-3 rounded-[4px] bg-amber-500/15 border border-amber-500/40 ${isDark ? 'text-amber-300' : 'text-amber-700'} text-xs font-mono flex items-center gap-2`}>
+            <div className={`p-3 rounded-[4px] bg-rose-500/15 border border-rose-500/40 ${isDark ? 'text-rose-300' : 'text-rose-700'} text-xs font-mono flex items-center gap-2`}>
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{validationWarning}</span>
             </div>
@@ -693,8 +693,8 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
               rows={5}
               className={`w-full p-4 rounded-[4px] border font-serif text-base leading-relaxed focus:outline-none transition-colors ${
                 isDark
-                  ? 'bg-slate-950 border-slate-800 text-[#E6ECE8] focus:border-cyan-300'
-                  : 'bg-white border-[#C5CEC8] text-[#17262A] focus:border-cyan-400'
+                  ? 'bg-slate-950 border-slate-800 text-[#E6ECE8] focus:border-rose-300'
+                  : 'bg-white border-[#C5CEC8] text-[#17262A] focus:border-rose-400'
               }`}
               placeholder="Type or paste Tigrinya sentences in Ge'ez script here..."
             />
@@ -706,7 +706,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                   onClick={handleRunSingleInference}
                   disabled={isRunning || !inputText.trim() || tdi.status === 'error'}
                   className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-[4px] font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors cursor-pointer disabled:opacity-50 ${
-                    isDark ? 'bg-cyan-400 hover:bg-[#8F1E18]' : 'bg-cyan-400 hover:bg-[#8F1E18]'
+                    isDark ? 'bg-rose-400 hover:bg-[#8F1E18]' : 'bg-rose-400 hover:bg-[#8F1E18]'
                   }`}
                 >
                   {isRunning ? (
@@ -765,10 +765,10 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
           }`}>
             <div className="flex items-center justify-between pb-2 border-b border-inherit">
               <div className="flex items-center gap-2">
-                <Info className="w-4 h-4 text-cyan-400" />
+                <Info className="w-4 h-4 text-rose-400" />
                 <h4 className="font-serif text-sm font-semibold">Linguistic Markers &amp; Thesis Notes</h4>
               </div>
-              <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-cyan-400/10 text-cyan-400 font-bold">
+              <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-rose-400/10 text-rose-400 font-bold">
                 Reference
               </span>
             </div>
@@ -777,13 +777,13 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs font-mono">
               <div className={`p-3 rounded-[4px] border ${isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#F2F5F0] border-[#C5CEC8]'}`}>
-                <div className="font-bold text-cyan-400 mb-1">Variety Z (Standard)</div>
+                <div className="font-bold text-rose-400 mb-1">Variety Z (Standard)</div>
                 <div className={`text-[11px] ${isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}`}>
                   Uses <strong className={`${isDark ? 'text-[#E6ECE8]' : 'text-[#17262A]'}`}>ዝ- / ዘ-</strong> and existentials <strong className={`${isDark ? 'text-[#E6ECE8]' : 'text-[#17262A]'}`}>ዘሎ/ዘላ/ዘለው/ዘለዋ</strong>.
                 </div>
               </div>
               <div className={`p-3 rounded-[4px] border ${isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#F2F5F0] border-[#C5CEC8]'}`}>
-                <div className={`font-bold ${isDark ? 'text-amber-400' : 'text-amber-600'} mb-1`}>Variety L (Enderta/Mekelle)</div>
+                <div className={`font-bold ${isDark ? 'text-rose-400' : 'text-rose-600'} mb-1`}>Variety L (Enderta/Mekelle)</div>
                 <div className={`text-[11px] ${isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}`}>
                   Uses <strong className={`${isDark ? 'text-[#E6ECE8]' : 'text-[#17262A]'}`}>ል- / ለ-</strong>, <strong className={`${isDark ? 'text-[#E6ECE8]' : 'text-[#17262A]'}`}>ይ</strong> connector, and existentials <strong className={`${isDark ? 'text-[#E6ECE8]' : 'text-[#17262A]'}`}>ለሎ/ለላ/ለለው/ለለዋ</strong>.
                 </div>
@@ -809,14 +809,14 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                   }`}>
                     Inference Output
                   </span>
-                  <span className="font-mono text-xs text-cyan-400 font-semibold">
+                  <span className="font-mono text-xs text-rose-400 font-semibold">
                     Model Output
                   </span>
                 </div>
                 <button
                   onClick={() => setResultsExpanded(prev => !prev)}
                   className={`p-1.5 rounded-[4px] border font-mono text-xs font-bold transition cursor-pointer flex items-center justify-center w-7 h-7 ${
-                    isDark ? 'bg-slate-950 border-slate-800 text-cyan-400 hover:bg-slate-800' : 'bg-slate-100 border-slate-300 text-cyan-600 hover:bg-slate-200'
+                    isDark ? 'bg-slate-950 border-slate-800 text-rose-400 hover:bg-slate-800' : 'bg-slate-100 border-slate-300 text-rose-600 hover:bg-slate-200'
                   }`}
                   title={resultsExpanded ? "Collapse results" : "Expand results"}
                 >
@@ -855,9 +855,9 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                       <div className="flex items-baseline justify-between">
                         <h3 className={`font-serif text-2xl font-bold ${
                           singleResult.predictedVariety === 'Variety Z'
-                            ? 'text-cyan-400'
+                            ? 'text-rose-400'
                             : singleResult.predictedVariety === 'Variety L'
-                            ? 'text-amber-500'
+                            ? 'text-rose-500'
                             : 'text-blue-500'
                         }`}>
                           {singleResult.predictedVariety}
@@ -963,7 +963,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                     <ul className="space-y-1 pt-1 text-[11px]">
                       {singleResult.keyFeatures.map((feat, idx) => (
                         <li key={idx} className="flex items-start gap-1.5">
-                          <span className="text-cyan-400 font-mono">›</span>
+                          <span className="text-rose-400 font-mono">›</span>
                           <span className={isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}>{feat}</span>
                         </li>
                       ))}
@@ -978,13 +978,13 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                       </span>
                       <div className="flex flex-wrap items-center gap-2 min-w-0">
                         {isAdmin && pendingReports > 0 && (
-                          <span className={`px-2 py-0.5 rounded bg-amber-500/20 ${isDark ? 'text-amber-400' : 'text-amber-600'} font-bold text-[10px]`}>
+                          <span className={`px-2 py-0.5 rounded bg-rose-500/20 ${isDark ? 'text-rose-400' : 'text-rose-600'} font-bold text-[10px]`}>
                             {pendingReports} awaiting review
                           </span>
                         )}
                         <button
                           onClick={() => setShowFeedbackForm(prev => !prev)}
-                          className="px-3 py-1.5 rounded-[4px] bg-cyan-400 text-slate-950 text-[11px] font-semibold hover:bg-cyan-300 transition cursor-pointer text-left whitespace-normal"
+                          className="px-3 py-1.5 rounded-[4px] bg-rose-400 text-slate-950 text-[11px] font-semibold hover:bg-rose-300 transition cursor-pointer text-left whitespace-normal"
                         >
                           {showFeedbackForm ? 'Close form' : 'Report Misclassification'}
                         </button>
@@ -1016,7 +1016,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                         isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#F2F5F0] border-[#C5CEC8]'
                       }`}>
                         <div className="flex flex-wrap items-center justify-between gap-1">
-                          <span className="font-mono text-xs font-bold text-cyan-400">
+                          <span className="font-mono text-xs font-bold text-rose-400">
                             Report a misclassification
                           </span>
                           
@@ -1083,7 +1083,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                           <button
                             onClick={handleSubmitMisclassification}
                             disabled={reportBusy}
-                            className="px-4 py-2 rounded-[4px] bg-cyan-400 hover:bg-cyan-300 disabled:opacity-60 text-slate-950 font-mono text-xs font-semibold transition cursor-pointer text-left whitespace-normal"
+                            className="px-4 py-2 rounded-[4px] bg-rose-400 hover:bg-rose-300 disabled:opacity-60 text-slate-950 font-mono text-xs font-semibold transition cursor-pointer text-left whitespace-normal"
                           >
                             {reportBusy ? 'Sending…' : 'Submit correction for review'}
                           </button>
@@ -1104,7 +1104,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                             onClick={() => handleExpertFeedback(v)}
                             className={`px-2.5 py-1 rounded-[3px] font-mono text-xs border transition cursor-pointer ${
                               singleResult.predictedVariety === v
-                                ? 'bg-cyan-400 text-white border-cyan-400'
+                                ? 'bg-rose-400 text-white border-rose-400'
                                 : isDark ? 'bg-slate-950 border-slate-800 text-[#9DB0AE] hover:text-[#E6ECE8]' : 'bg-[#f3f2ef] border-[#C5CEC8] text-[#516064]'
                             }`}
                           >
@@ -1175,7 +1175,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                 />
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-[4px] bg-cyan-400 text-white font-mono text-xs font-medium transition cursor-pointer hover:bg-[#8F1E18]"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-[4px] bg-rose-400 text-white font-mono text-xs font-medium transition cursor-pointer hover:bg-[#8F1E18]"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>Choose File (.txt, .csv, .tsv)</span>
@@ -1188,7 +1188,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                 isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#f3f2ef] border-[#C5CEC8]'
               }`}>
                 <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-cyan-400" />
+                  <FileText className="w-4 h-4 text-rose-400" />
                   <span>{fileName}</span>
                   <span className={isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}>({fileSize})</span>
                 </div>
@@ -1213,7 +1213,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                 <div className={`p-4 rounded-[6px] border ${
                   isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-[#C5CEC8]'
                 }`}>
-                  <div className="font-mono text-2xl font-bold text-cyan-400">
+                  <div className="font-mono text-2xl font-bold text-rose-400">
                     {batchStats.countZ} <span className="text-xs font-normal">({batchStats.pctZ}%)</span>
                   </div>
                   <div className={`text-xs mt-1 ${isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}`}>Variety Z (Standard)</div>
@@ -1222,7 +1222,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                 <div className={`p-4 rounded-[6px] border ${
                   isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-[#C5CEC8]'
                 }`}>
-                  <div className={`font-mono text-2xl font-bold ${isDark ? 'text-amber-400' : 'text-amber-600'}`}>
+                  <div className={`font-mono text-2xl font-bold ${isDark ? 'text-rose-400' : 'text-rose-600'}`}>
                     {batchStats.countL} <span className="text-xs font-normal">({batchStats.pctL}%)</span>
                   </div>
                   <div className={`text-xs mt-1 ${isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}`}>Variety L (Enderta/Mekelle)</div>
@@ -1248,7 +1248,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                       onClick={() => setBatchFilter(v)}
                       className={`px-2.5 py-1 rounded-[3px] transition border cursor-pointer ${
                         batchFilter === v
-                          ? 'bg-cyan-400 text-white border-cyan-400'
+                          ? 'bg-rose-400 text-white border-rose-400'
                           : isDark
                             ? 'bg-slate-900/80 border-slate-800 text-[#9DB0AE]'
                             : 'bg-white border-[#C5CEC8] text-[#516064]'
@@ -1309,9 +1309,9 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                             ) : (
                             <span className={`px-2 py-0.5 rounded-[3px] font-semibold text-[11px] ${
                               item.predictedVariety === 'Variety Z'
-                                ? 'text-cyan-400 bg-cyan-400/10'
+                                ? 'text-rose-400 bg-rose-400/10'
                                 : item.predictedVariety === 'Variety L'
-                                ? 'text-amber-600 bg-amber-500/10'
+                                ? 'text-rose-600 bg-rose-500/10'
                                 : 'text-blue-600 bg-blue-500/10'
                             }`}>
                               {item.predictedVariety}
@@ -1343,7 +1343,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
         isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#f3f2ef] border-[#C5CEC8]'
       }`}>
         <div className="flex items-center gap-2">
-          <Info className="w-4 h-4 text-cyan-400 flex-shrink-0" />
+          <Info className="w-4 h-4 text-rose-400 flex-shrink-0" />
           <span className={isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}>
             Ground truth models & corpora: <em className="font-serif">Haileslasie, Hadgu & Abate (2024)</em>. OpenReview forum <strong className="font-mono">kiG8qiUFm2u</strong>.
           </span>
@@ -1352,7 +1352,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
           href="https://openreview.net/pdf?id=kiG8qiUFm2u"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 font-mono text-cyan-400 hover:underline"
+          className="inline-flex items-center gap-1.5 font-mono text-rose-400 hover:underline"
         >
           <span>View PDF Paper</span>
           <ExternalLink className="w-3.5 h-3.5" />

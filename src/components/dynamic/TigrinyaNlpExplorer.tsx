@@ -325,7 +325,7 @@ export const TigrinyaNlpExplorer: React.FC = () => {
             <div className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Annotated Sentences</div>
           </div>
           <div>
-            <div className={`text-2xl font-bold font-mono ${isDark ? 'text-amber-400' : 'text-amber-700'}`}>3 Dialects</div>
+            <div className={`text-2xl font-bold font-mono ${isDark ? 'text-rose-400' : 'text-rose-700'}`}>3 Dialects</div>
             <div className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Variety Z, L, and D</div>
           </div>
           <div>
@@ -710,7 +710,7 @@ export const TigrinyaNlpExplorer: React.FC = () => {
             <div className={`p-4 rounded-xl border ${
               isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'
             }`}>
-              <div className="text-3xl font-extrabold font-mono text-amber-600 dark:text-amber-400">
+              <div className="text-3xl font-extrabold font-mono text-rose-600 dark:text-rose-400">
                 3×3
               </div>
               <div className={`text-xs font-semibold mt-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
@@ -1029,7 +1029,7 @@ export const TigrinyaNlpExplorer: React.FC = () => {
               isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'
             }`}>
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-cyan-400 px-2 py-0.5 rounded bg-rose-500/10">
+                <span className="font-mono text-xs font-bold text-rose-400 px-2 py-0.5 rounded bg-rose-500/10">
                   Variety Z
                 </span>
                 <span className="font-mono text-xs text-slate-400">North / Standard</span>
@@ -1048,7 +1048,7 @@ export const TigrinyaNlpExplorer: React.FC = () => {
               isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'
             }`}>
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-amber-500 px-2 py-0.5 rounded bg-amber-500/10">
+                <span className="font-mono text-xs font-bold text-rose-500 px-2 py-0.5 rounded bg-rose-500/10">
                   Variety L
                 </span>
                 <span className="font-mono text-xs text-slate-400">Transition / Central</span>
@@ -1058,7 +1058,7 @@ export const TigrinyaNlpExplorer: React.FC = () => {
                 Spoken around Mekelle and Enderta (Kilte-Awlalo, Part of Temben, Sehart-Samre, Bora-Selewa). Exhibits transition phonology bridging North and South.
               </p>
               <div className="pt-2 border-t border-inherit text-[11px] font-mono text-slate-400">
-                Key Marker: <strong className="text-amber-500">ል- / ለ-</strong> clitic prefixes &amp; nominal forms
+                Key Marker: <strong className="text-rose-500">ል- / ለ-</strong> clitic prefixes &amp; nominal forms
               </div>
             </div>
 

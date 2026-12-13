@@ -44,8 +44,8 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
   const card = isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-slate-300 shadow-sm';
   const muted = isDark ? 'text-slate-300' : 'text-slate-700';
   const faint = isDark ? 'text-slate-400' : 'text-slate-600';
-  const accent = isDark ? 'text-cyan-300' : 'text-cyan-700';
-  const primaryBtn = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer transition-colors bg-cyan-700 hover:bg-cyan-800 text-white';
+  const accent = isDark ? 'text-rose-300' : 'text-rose-700';
+  const primaryBtn = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer transition-colors bg-rose-700 hover:bg-rose-800 text-white';
   const ghostBtn = `inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold border cursor-pointer transition-colors ${
     isDark ? 'border-slate-600 text-slate-100 hover:bg-slate-800' : 'border-slate-400 text-slate-900 hover:bg-slate-100'
   }`;
@@ -135,21 +135,21 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
 
       {/* About + elsewhere */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <button onClick={() => onNavigate('resume')} className={`text-left p-5 rounded-2xl border cursor-pointer transition-colors ${card} ${isDark ? 'hover:border-cyan-400' : 'hover:border-cyan-700'}`}>
+        <button onClick={() => onNavigate('resume')} className={`text-left p-5 rounded-2xl border cursor-pointer transition-colors ${card} ${isDark ? 'hover:border-rose-400' : 'hover:border-rose-700'}`}>
           <FileText className={`w-5 h-5 mb-3 ${accent}`} />
           <div className="font-serif text-lg font-bold">Experience</div>
           <p className={`text-sm mt-1 leading-relaxed ${muted}`}>
             {USER_INFO.stats.yearsAtEthioTelecom} years in telecom, {USER_INFO.stats.engineersUpskilled} professionals trained in AI, ML, cybersecurity and FinTech.
           </p>
         </button>
-        <button onClick={() => onNavigate('code')} className={`text-left p-5 rounded-2xl border cursor-pointer transition-colors ${card} ${isDark ? 'hover:border-cyan-400' : 'hover:border-cyan-700'}`}>
+        <button onClick={() => onNavigate('code')} className={`text-left p-5 rounded-2xl border cursor-pointer transition-colors ${card} ${isDark ? 'hover:border-rose-400' : 'hover:border-rose-700'}`}>
           <GitBranch className={`w-5 h-5 mb-3 ${accent}`} />
           <div className="font-serif text-lg font-bold">Code</div>
           <p className={`text-sm mt-1 leading-relaxed ${muted}`}>
             Public repositories on GitHub, including the source of this site.
           </p>
         </button>
-        <button onClick={() => onNavigate('contact')} className={`text-left p-5 rounded-2xl border cursor-pointer transition-colors ${card} ${isDark ? 'hover:border-cyan-400' : 'hover:border-cyan-700'}`}>
+        <button onClick={() => onNavigate('contact')} className={`text-left p-5 rounded-2xl border cursor-pointer transition-colors ${card} ${isDark ? 'hover:border-rose-400' : 'hover:border-rose-700'}`}>
           <Mail className={`w-5 h-5 mb-3 ${accent}`} />
           <div className="font-serif text-lg font-bold">Contact</div>
           <p className={`text-sm mt-1 leading-relaxed ${muted}`}>

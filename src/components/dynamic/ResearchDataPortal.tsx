@@ -145,14 +145,14 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs font-mono">
-              <span className="px-2 py-0.5 rounded-[4px] bg-cyan-400 text-white font-bold">
+              <span className="px-2 py-0.5 rounded-[4px] bg-rose-400 text-white font-bold">
                 Sample Corpus
               </span>
               <span className={isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}>
                 Verified parallel dataset
               </span>
               <span>·</span>
-              <span className={isDark ? 'text-cyan-300' : 'text-cyan-400 font-medium'}>
+              <span className={isDark ? 'text-rose-300' : 'text-rose-400 font-medium'}>
                 OpenReview: kiG8qiUFm2u
               </span>
             </div>
@@ -171,7 +171,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
           <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-center">
             <button
               onClick={handleDownloadCSV}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[4px] bg-cyan-400 hover:bg-[#8F1E18] text-white font-mono text-xs font-medium transition cursor-pointer shadow-2xs"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[4px] bg-rose-400 hover:bg-[#8F1E18] text-white font-mono text-xs font-medium transition cursor-pointer shadow-2xs"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export CSV (52 Texts)</span>
@@ -195,7 +195,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
           isDark ? 'border-slate-800' : 'border-[#C5CEC8]'
         }`}>
           <div>
-            <div className="font-mono text-2xl sm:text-3xl font-bold text-cyan-400">
+            <div className="font-mono text-2xl sm:text-3xl font-bold text-rose-400">
               {TIGRINYA_CORPUS.length}
             </div>
             <div className={`text-xs mt-0.5 ${isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}`}>
@@ -219,7 +219,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
             </div>
           </div>
           <div>
-            <div className="font-mono text-2xl sm:text-3xl font-bold text-amber-600 dark:text-amber-400">
+            <div className="font-mono text-2xl sm:text-3xl font-bold text-rose-600 dark:text-rose-400">
               3 Varieties
             </div>
             <div className={`text-xs mt-0.5 ${isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}`}>
@@ -237,7 +237,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
           onClick={() => setActiveTab('browser')}
           className={`px-4 py-2 rounded-[4px] text-xs font-mono font-medium flex items-center gap-2 transition cursor-pointer ${
             activeTab === 'browser'
-              ? 'bg-cyan-400 text-white font-semibold shadow-2xs'
+              ? 'bg-rose-400 text-white font-semibold shadow-2xs'
               : isDark ? 'text-[#9DB0AE] hover:text-[#E6ECE8]' : 'text-[#516064] hover:text-[#17262A]'
           }`}
         >
@@ -249,7 +249,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
           onClick={() => setActiveTab('matrix')}
           className={`px-4 py-2 rounded-[4px] text-xs font-mono font-medium flex items-center gap-2 transition cursor-pointer ${
             activeTab === 'matrix'
-              ? 'bg-cyan-400 text-white font-semibold shadow-2xs'
+              ? 'bg-rose-400 text-white font-semibold shadow-2xs'
               : isDark ? 'text-[#9DB0AE] hover:text-[#E6ECE8]' : 'text-[#516064] hover:text-[#17262A]'
           }`}
         >
@@ -261,7 +261,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
           onClick={() => setActiveTab('downloads')}
           className={`px-4 py-2 rounded-[4px] text-xs font-mono font-medium flex items-center gap-2 transition cursor-pointer ${
             activeTab === 'downloads'
-              ? 'bg-cyan-400 text-white font-semibold shadow-2xs'
+              ? 'bg-rose-400 text-white font-semibold shadow-2xs'
               : isDark ? 'text-[#9DB0AE] hover:text-[#E6ECE8]' : 'text-[#516064] hover:text-[#17262A]'
           }`}
         >
@@ -307,8 +307,8 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                   placeholder="Search Ge'ez or English keywords..."
                   className={`text-xs py-1.5 pl-8 pr-3 rounded-[4px] border font-serif focus:outline-none w-56 sm:w-64 ${
                     isDark
-                      ? 'bg-slate-950 border-slate-800 text-[#E6ECE8] focus:border-cyan-300'
-                      : 'bg-white border-[#C5CEC8] text-[#17262A] focus:border-cyan-400'
+                      ? 'bg-slate-950 border-slate-800 text-[#E6ECE8] focus:border-rose-300'
+                      : 'bg-white border-[#C5CEC8] text-[#17262A] focus:border-rose-400'
                   }`}
                 />
               </div>
@@ -321,7 +321,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                 onClick={() => setViewMode('parallel')}
                 className={`px-2.5 py-1 rounded-[3px] border cursor-pointer ${
                   viewMode === 'parallel'
-                    ? 'bg-cyan-400 text-white border-cyan-400'
+                    ? 'bg-rose-400 text-white border-rose-400'
                     : isDark
                     ? 'bg-slate-950 border-slate-800 text-[#9DB0AE]'
                     : 'bg-[#f3f2ef] border-[#C5CEC8] text-[#516064]'
@@ -333,7 +333,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                 onClick={() => setViewMode('stacked')}
                 className={`px-2.5 py-1 rounded-[3px] border cursor-pointer ${
                   viewMode === 'stacked'
-                    ? 'bg-cyan-400 text-white border-cyan-400'
+                    ? 'bg-rose-400 text-white border-rose-400'
                     : isDark
                     ? 'bg-slate-950 border-slate-800 text-[#9DB0AE]'
                     : 'bg-[#f3f2ef] border-[#C5CEC8] text-[#516064]'
@@ -349,7 +349,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
             <div className={`p-12 text-center rounded-[6px] border ${
               isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-[#C5CEC8]'
             }`}>
-              <BookOpen className="w-8 h-8 mx-auto text-cyan-400 mb-2" />
+              <BookOpen className="w-8 h-8 mx-auto text-rose-400 mb-2" />
               <div className="font-serif text-base font-semibold">No corpus units matched</div>
               <p className={`text-xs mt-1 ${isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}`}>
                 Try adjusting your search query or reset the category filter.
@@ -371,7 +371,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                       isDark ? 'bg-slate-950/50 border-slate-800' : 'bg-[#F2F5F0] border-[#C5CEC8]'
                     }`}>
                       <div className="flex items-center gap-2.5">
-                        <span className="font-mono text-xs font-bold text-cyan-400 px-2 py-0.5 rounded-[3px] bg-cyan-400/10">
+                        <span className="font-mono text-xs font-bold text-rose-400 px-2 py-0.5 rounded-[3px] bg-rose-400/10">
                           #{unit.index}
                         </span>
                         <div>
@@ -390,7 +390,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                         {onSendToDialectLab && (
                           <button
                             onClick={() => onSendToDialectLab(unit.varietyZ)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] font-mono text-xs bg-cyan-400 hover:bg-[#8F1E18] text-white transition cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] font-mono text-xs bg-rose-400 hover:bg-[#8F1E18] text-white transition cursor-pointer"
                             title="Send this text to the Tigrinya Dialect Lab simulator"
                           >
                             <Sparkles className="w-3 h-3" />
@@ -418,12 +418,12 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                         {/* Variety Z Column */}
                         <div className="p-4 space-y-2">
                           <div className="flex items-center justify-between pb-2 border-b border-inherit">
-                            <span className="font-mono text-xs font-bold text-cyan-400">
+                            <span className="font-mono text-xs font-bold text-rose-400">
                               Variety Z (Standard)
                             </span>
                             <button
                               onClick={() => handleCopyText(unit.varietyZ, `${unit.id}-z`)}
-                              className="text-[11px] font-mono flex items-center gap-1 text-[#516064] dark:text-[#9DB0AE] hover:text-cyan-400 cursor-pointer"
+                              className="text-[11px] font-mono flex items-center gap-1 text-[#516064] dark:text-[#9DB0AE] hover:text-rose-400 cursor-pointer"
                             >
                               {copiedId === `${unit.id}-z` ? (
                                 <Check className="w-3 h-3 text-emerald-500" />
@@ -443,12 +443,12 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                         {/* Variety L Column */}
                         <div className="p-4 space-y-2">
                           <div className="flex items-center justify-between pb-2 border-b border-inherit">
-                            <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
+                            <span className="font-mono text-xs font-bold text-rose-600 dark:text-rose-400">
                               Variety L (Enderta/Mekelle)
                             </span>
                             <button
                               onClick={() => handleCopyText(unit.varietyL, `${unit.id}-l`)}
-                              className="text-[11px] font-mono flex items-center gap-1 text-[#516064] dark:text-[#9DB0AE] hover:text-amber-600 cursor-pointer"
+                              className="text-[11px] font-mono flex items-center gap-1 text-[#516064] dark:text-[#9DB0AE] hover:text-rose-600 cursor-pointer"
                             >
                               {copiedId === `${unit.id}-l` ? (
                                 <Check className="w-3 h-3 text-emerald-500" />
@@ -496,7 +496,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                       <div className="p-4 space-y-4 divide-y divide-inherit">
                         
                         <div className="space-y-1">
-                          <span className="font-mono text-xs font-bold text-cyan-400 block">
+                          <span className="font-mono text-xs font-bold text-rose-400 block">
                             Variety Z (Standard):
                           </span>
                           <p className="font-serif text-sm leading-relaxed whitespace-pre-wrap">
@@ -505,7 +505,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                         </div>
 
                         <div className="pt-3 space-y-1">
-                          <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400 block">
+                          <span className="font-mono text-xs font-bold text-rose-600 dark:text-rose-400 block">
                             Variety L (Enderta/Mekelle):
                           </span>
                           <p className="font-serif text-sm leading-relaxed whitespace-pre-wrap">
@@ -552,8 +552,8 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                 <thead>
                   <tr>
                     <th>Linguistic Feature</th>
-                    <th className="text-cyan-400">Variety Z (Standard)</th>
-                    <th className="text-amber-600 dark:text-amber-400">Variety L (Enderta/Mekelle)</th>
+                    <th className="text-rose-400">Variety Z (Standard)</th>
+                    <th className="text-rose-600 dark:text-rose-400">Variety L (Enderta/Mekelle)</th>
                     <th className="text-blue-600 dark:text-blue-400">Variety D (Rayya)</th>
                     <th>Corpus Examples</th>
                   </tr>
@@ -567,10 +567,10 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                           {rule.description}
                         </div>
                       </td>
-                      <td className="font-serif text-sm font-semibold text-cyan-400 whitespace-nowrap">
+                      <td className="font-serif text-sm font-semibold text-rose-400 whitespace-nowrap">
                         {rule.varietyZPattern}
                       </td>
-                      <td className="font-serif text-sm font-semibold text-amber-600 dark:text-amber-400 whitespace-nowrap">
+                      <td className="font-serif text-sm font-semibold text-rose-600 dark:text-rose-400 whitespace-nowrap">
                         {rule.varietyLPattern}
                       </td>
                       <td className="font-serif text-sm font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">
@@ -604,7 +604,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-cyan-400 px-2 py-0.5 rounded-[3px] bg-cyan-400/10">
+                    <span className="font-mono text-xs font-bold text-rose-400 px-2 py-0.5 rounded-[3px] bg-rose-400/10">
                       {asset.variety}
                     </span>
                     <span className="font-mono text-xs text-[#516064] dark:text-[#9DB0AE]">
@@ -627,7 +627,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                 <a
                   href={asset.filePath}
                   download={asset.fileName}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-[4px] bg-cyan-400 hover:bg-[#8F1E18] text-white font-mono text-xs font-semibold uppercase tracking-wider transition cursor-pointer shadow-2xs"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-[4px] bg-rose-400 hover:bg-[#8F1E18] text-white font-mono text-xs font-semibold uppercase tracking-wider transition cursor-pointer shadow-2xs"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download .TXT File</span>
@@ -663,7 +663,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                 </div>
                 <button
                   onClick={handleDownloadCSV}
-                  className="px-3 py-1.5 rounded-[3px] bg-cyan-400 text-white font-mono text-xs font-medium hover:bg-[#8F1E18] cursor-pointer"
+                  className="px-3 py-1.5 rounded-[3px] bg-rose-400 text-white font-mono text-xs font-medium hover:bg-[#8F1E18] cursor-pointer"
                 >
                   Download CSV
                 </button>
@@ -683,7 +683,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                 </div>
                 <button
                   onClick={handleDownloadJSON}
-                  className="px-3 py-1.5 rounded-[3px] bg-cyan-400 text-white font-mono text-xs font-medium hover:bg-[#8F1E18] cursor-pointer"
+                  className="px-3 py-1.5 rounded-[3px] bg-rose-400 text-white font-mono text-xs font-medium hover:bg-[#8F1E18] cursor-pointer"
                 >
                   Download JSON
                 </button>
@@ -703,7 +703,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
               </span>
               <button
                 onClick={copyBibtex}
-                className="inline-flex items-center gap-1 text-xs font-mono text-cyan-400 hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-mono text-rose-400 hover:underline cursor-pointer"
               >
                 {copiedBibtex ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedBibtex ? 'Copied' : 'Copy BibTeX'}</span>
@@ -724,7 +724,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
         isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#f3f2ef] border-[#C5CEC8]'
       }`}>
         <div className="flex items-center gap-2">
-          <Info className="w-4 h-4 text-cyan-400 flex-shrink-0" />
+          <Info className="w-4 h-4 text-rose-400 flex-shrink-0" />
           <span className={isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}>
             These corpora were collected and annotated by <strong className="font-semibold">Asfaw Gedamu Haileslasie</strong> for research in low-resource African NLP.
           </span>
@@ -733,7 +733,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
           href="https://openreview.net/forum?id=kiG8qiUFm2u"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 font-mono text-cyan-400 hover:underline"
+          className="inline-flex items-center gap-1.5 font-mono text-rose-400 hover:underline"
         >
           <span>OpenReview Forum</span>
           <ExternalLink className="w-3.5 h-3.5" />

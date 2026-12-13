@@ -20,8 +20,8 @@ const writeStore = (key: string, value: string) => { try { localStorage.setItem(
 
 const CATEGORY_STYLE: Record<CommentCategory, string> = {
   'Research Discussion': 'bg-purple-500/20 text-purple-500 border border-purple-500/30',
-  'Dialect Inquiry': 'bg-cyan-500/20 text-cyan-600 border border-cyan-500/30',
-  'Feature Request': 'bg-amber-500/20 text-amber-600 border border-amber-500/30',
+  'Dialect Inquiry': 'bg-rose-500/20 text-rose-600 border border-rose-500/30',
+  'Feature Request': 'bg-rose-500/20 text-rose-600 border border-rose-500/30',
   'General Feedback': 'bg-emerald-500/20 text-emerald-600 border border-emerald-500/30',
 };
 
@@ -78,7 +78,7 @@ export const CommentsPanel: React.FC<{ isDark: boolean }> = ({ isDark }) => {
   const inner = isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-[#C5CEC8]';
   const field = `w-full min-w-0 p-2.5 rounded-[4px] border font-mono text-xs ${isDark ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-[#C5CEC8] text-[#17262A]'}`;
   const muted = isDark ? 'text-[#9DB0AE]' : 'text-[#516064]';
-  const ghostBtn = `px-3 py-1.5 rounded-[4px] font-mono text-xs transition cursor-pointer border ${isDark ? 'bg-slate-900 border-slate-800 hover:bg-slate-800 text-cyan-400' : 'bg-white border-[#C5CEC8] hover:bg-[#E1E6E0] text-cyan-700'}`;
+  const ghostBtn = `px-3 py-1.5 rounded-[4px] font-mono text-xs transition cursor-pointer border ${isDark ? 'bg-slate-900 border-slate-800 hover:bg-slate-800 text-rose-400' : 'bg-white border-[#C5CEC8] hover:bg-[#E1E6E0] text-rose-700'}`;
   const paused = !settings.commentsOpen && !isAdmin;
 
   // ---- new comment ------------------------------------------------------
@@ -180,7 +180,7 @@ export const CommentsPanel: React.FC<{ isDark: boolean }> = ({ isDark }) => {
     const idBase = `${commentId}-${replyId ?? 'root'}`;
     return (
       <div className={`p-4 rounded-[6px] border space-y-3 ${inner}`}>
-        <h5 className="font-mono text-xs font-bold text-cyan-500 break-words">
+        <h5 className="font-mono text-xs font-bold text-rose-500 break-words">
           {isAdmin ? `Replying to ${target.replyToName} as ${OWNER_NAME} (Author)` : `Replying to ${target.replyToName}`}
         </h5>
         {!isAdmin && (
@@ -196,7 +196,7 @@ export const CommentsPanel: React.FC<{ isDark: boolean }> = ({ isDark }) => {
         {replyError && <div role="alert" className="text-xs font-mono text-red-500">{replyError}</div>}
         <div className="flex flex-wrap justify-end gap-2">
           <button type="button" onClick={() => setTarget(null)} className="px-3 py-1.5 rounded-[4px] font-mono text-xs text-slate-400 hover:text-slate-200 transition cursor-pointer">Cancel</button>
-          <button type="button" disabled={replyBusy} onClick={submitReply} className="px-4 py-1.5 rounded-[4px] bg-cyan-400 hover:bg-cyan-500 disabled:opacity-60 text-slate-950 font-mono text-xs font-bold transition cursor-pointer">
+          <button type="button" disabled={replyBusy} onClick={submitReply} className="px-4 py-1.5 rounded-[4px] bg-rose-400 hover:bg-rose-500 disabled:opacity-60 text-slate-950 font-mono text-xs font-bold transition cursor-pointer">
             {replyBusy ? 'Posting…' : 'Post reply →'}
           </button>
         </div>
@@ -218,7 +218,7 @@ export const CommentsPanel: React.FC<{ isDark: boolean }> = ({ isDark }) => {
 
       {isAdmin && (
         <div className={`p-3 rounded-[6px] border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${card}`}>
-          <span className="font-mono text-xs flex items-center gap-2"><ShieldAlert className="w-4 h-4 text-amber-500 shrink-0" />
+          <span className="font-mono text-xs flex items-center gap-2"><ShieldAlert className="w-4 h-4 text-rose-500 shrink-0" />
             {settings.commentsOpen ? 'Posting is open to visitors.' : 'Posting is paused for visitors.'}
           </span>
           <button type="button" className={ghostBtn}
@@ -229,7 +229,7 @@ export const CommentsPanel: React.FC<{ isDark: boolean }> = ({ isDark }) => {
       )}
 
       {paused && (
-        <div role="status" className="p-3 rounded-[4px] border border-amber-500/40 bg-amber-500/10 text-amber-600 font-mono text-xs">
+        <div role="status" className="p-3 rounded-[4px] border border-rose-500/40 bg-rose-500/10 text-rose-600 font-mono text-xs">
           New comments and replies are temporarily paused. You can still read the discussion.
         </div>
       )}
@@ -268,7 +268,7 @@ export const CommentsPanel: React.FC<{ isDark: boolean }> = ({ isDark }) => {
         <input tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} name="website" />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className={`text-[11px] font-mono ${muted}`}>Links are shown as plain text. Please keep the discussion respectful.</span>
-          <button type="submit" disabled={posting || paused} className="px-5 py-2.5 rounded-[4px] bg-cyan-400 hover:bg-cyan-500 disabled:opacity-60 text-slate-950 font-mono text-xs font-bold transition cursor-pointer">
+          <button type="submit" disabled={posting || paused} className="px-5 py-2.5 rounded-[4px] bg-rose-400 hover:bg-rose-500 disabled:opacity-60 text-slate-950 font-mono text-xs font-bold transition cursor-pointer">
             {posting ? 'Posting…' : 'Post comment →'}
           </button>
         </div>
@@ -283,7 +283,7 @@ export const CommentsPanel: React.FC<{ isDark: boolean }> = ({ isDark }) => {
         {comments === null && !loadError && <div className={`p-6 text-center font-mono text-xs ${muted}`}>Loading comments…</div>}
         {comments !== null && comments.length === 0 && (
           <div className={`p-6 rounded-[6px] border text-center space-y-2 ${card}`}>
-            <MessageSquare className="w-6 h-6 mx-auto text-cyan-400" />
+            <MessageSquare className="w-6 h-6 mx-auto text-rose-400" />
             <p className={`font-mono text-xs ${muted}`}>No comments yet. Be the first to start the discussion.</p>
           </div>
         )}
@@ -300,7 +300,7 @@ export const CommentsPanel: React.FC<{ isDark: boolean }> = ({ isDark }) => {
             <article key={c.id} className={`p-4 sm:p-5 rounded-[6px] border space-y-3 min-w-0 ${card}`}>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
-                  <span className="font-bold text-cyan-500 text-sm break-words">{c.author}</span>
+                  <span className="font-bold text-rose-500 text-sm break-words">{c.author}</span>
                   {c.affiliation && <span className={`px-2 py-0.5 rounded-[3px] text-[10px] ${isDark ? 'bg-white/5 text-[#9DB0AE]' : 'bg-black/5 text-[#516064]'}`}>{c.affiliation}</span>}
                   <When ms={c.createdAtMs} legacy={c.timestampLabel} className={muted} />
                 </div>
@@ -324,7 +324,7 @@ export const CommentsPanel: React.FC<{ isDark: boolean }> = ({ isDark }) => {
                 </button>
                 <div className="flex flex-wrap items-center gap-2">
                   {isAdmin && c.authorUid && (
-                    <button type="button" onClick={guarded(`b:${c.id}`, () => blockAuthor(c.authorUid!), 'This browser can no longer post.')} className="px-3 py-1.5 rounded-[4px] border border-amber-500/40 text-amber-600 font-mono text-xs cursor-pointer">
+                    <button type="button" onClick={guarded(`b:${c.id}`, () => blockAuthor(c.authorUid!), 'This browser can no longer post.')} className="px-3 py-1.5 rounded-[4px] border border-rose-500/40 text-rose-600 font-mono text-xs cursor-pointer">
                       {confirm === `b:${c.id}` ? 'Confirm block' : 'Block author'}
                     </button>
                   )}
@@ -344,9 +344,9 @@ export const CommentsPanel: React.FC<{ isDark: boolean }> = ({ isDark }) => {
               {composer(c.id, undefined)}
 
               {thread.length > 0 && (
-                <div className="pl-3 sm:pl-5 border-l-2 border-cyan-500/40 space-y-2 pt-1">
+                <div className="pl-3 sm:pl-5 border-l-2 border-rose-500/40 space-y-2 pt-1">
                   {!showAll && (
-                    <button type="button" className="text-[11px] font-mono text-cyan-500 hover:underline cursor-pointer"
+                    <button type="button" className="text-[11px] font-mono text-rose-500 hover:underline cursor-pointer"
                       onClick={() => setExpanded((p) => new Set(p).add(c.id))}>
                       View all {thread.length} replies
                     </button>
@@ -356,8 +356,8 @@ export const CommentsPanel: React.FC<{ isDark: boolean }> = ({ isDark }) => {
                       <div className={`p-3 rounded-[4px] border text-xs space-y-1 ${inner}`}>
                         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 font-mono">
                           <span className="flex flex-wrap items-center gap-2 min-w-0">
-                            <span className="font-bold text-cyan-500 break-words">{r.author}</span>
-                            {r.isOwner && <span className="px-1.5 py-0.5 rounded bg-cyan-400 text-slate-950 text-[10px] font-bold">Author</span>}
+                            <span className="font-bold text-rose-500 break-words">{r.author}</span>
+                            {r.isOwner && <span className="px-1.5 py-0.5 rounded bg-rose-400 text-slate-950 text-[10px] font-bold">Author</span>}
                             {r.replyToName && <span className={`inline-flex items-center gap-1 ${muted}`}><CornerDownRight className="w-3 h-3" />{r.replyToName}</span>}
                           </span>
                           <When ms={r.ms} legacy={r.legacy} className={muted} />
@@ -365,7 +365,7 @@ export const CommentsPanel: React.FC<{ isDark: boolean }> = ({ isDark }) => {
                         <div className="font-serif text-sm break-words whitespace-pre-wrap">{r.text}</div>
                         {r.real && (
                           <div className="flex flex-wrap items-center gap-3 pt-1 font-mono text-[11px]">
-                            <button type="button" disabled={paused} className="text-cyan-500 hover:underline cursor-pointer disabled:opacity-60"
+                            <button type="button" disabled={paused} className="text-rose-500 hover:underline cursor-pointer disabled:opacity-60"
                               onClick={() => openReply({ commentId: c.id, replyId: r.id, replyToName: r.author })}>
                               {target?.replyId === r.id ? 'Cancel' : 'Reply'}
                             </button>

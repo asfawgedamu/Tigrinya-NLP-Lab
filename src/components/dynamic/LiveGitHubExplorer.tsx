@@ -130,7 +130,7 @@ export const LiveGitHubExplorer: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className={`flex items-center gap-2 text-xs font-mono mb-2 ${
-              isDark ? 'text-cyan-400' : 'text-[#0A66C2]'
+              isDark ? 'text-rose-400' : 'text-[#0A66C2]'
             }`}>
               <GitBranch className="w-4 h-4" />
               <span>GitHub</span>
@@ -164,7 +164,7 @@ export const LiveGitHubExplorer: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-xs transition shadow-xs ${
-                isDark ? 'bg-cyan-500 hover:bg-cyan-400 text-slate-950' : 'bg-[#0A66C2] hover:bg-[#004182] text-white'
+                isDark ? 'bg-rose-500 hover:bg-rose-400 text-slate-950' : 'bg-[#0A66C2] hover:bg-[#004182] text-white'
               }`}
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -186,7 +186,7 @@ export const LiveGitHubExplorer: React.FC = () => {
               placeholder="Search repositories by name, topic, or tech..."
               className={`w-full border rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none transition ${
                 isDark 
-                  ? 'bg-slate-950 border-slate-800 text-slate-200 focus:border-cyan-500' 
+                  ? 'bg-slate-950 border-slate-800 text-slate-200 focus:border-rose-500' 
                   : 'bg-[#F9FAFB] border-slate-300 text-slate-800 focus:border-[#0A66C2]'
               }`}
             />
@@ -203,7 +203,7 @@ export const LiveGitHubExplorer: React.FC = () => {
                   className={`px-2.5 py-1 rounded-md text-xs transition cursor-pointer ${
                     selectedLanguage === (lang || 'All')
                       ? isDark
-                        ? 'bg-cyan-500 text-slate-950 font-bold'
+                        ? 'bg-rose-500 text-slate-950 font-bold'
                         : 'bg-white text-slate-900 font-bold shadow-xs'
                       : isDark
                       ? 'text-slate-400 hover:text-slate-200'
@@ -246,17 +246,17 @@ export const LiveGitHubExplorer: React.FC = () => {
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Code2 className={`w-4 h-4 flex-shrink-0 ${isDark ? 'text-cyan-400' : 'text-[#0A66C2]'}`} />
+                    <Code2 className={`w-4 h-4 flex-shrink-0 ${isDark ? 'text-rose-400' : 'text-[#0A66C2]'}`} />
                     <a
                       href={repo.html_url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={`text-base font-bold transition flex items-center gap-1.5 group ${
-                        isDark ? 'text-white hover:text-cyan-300' : 'text-slate-900 hover:text-[#0A66C2]'
+                        isDark ? 'text-white hover:text-rose-300' : 'text-slate-900 hover:text-[#0A66C2]'
                       }`}
                     >
                       <span>{repo.name}</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition" />
+                      <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-rose-400 transition" />
                     </a>
                   </div>
                   {repo.fork && (
@@ -276,7 +276,7 @@ export const LiveGitHubExplorer: React.FC = () => {
                       <span
                         key={topic}
                         className={`text-[11px] font-mono transition ${
-                          isDark ? 'text-slate-400 hover:text-cyan-300' : 'text-slate-500 hover:text-[#0A66C2]'
+                          isDark ? 'text-slate-400 hover:text-rose-300' : 'text-slate-500 hover:text-[#0A66C2]'
                         }`}
                       >
                         #{topic}
@@ -293,11 +293,11 @@ export const LiveGitHubExplorer: React.FC = () => {
                 <div className="flex items-center gap-3">
                   {repo.language && (
                     <span className="flex items-center gap-1.5">
-                      <span className={`w-2 h-2 rounded-full ${isDark ? 'bg-cyan-400' : 'bg-[#0A66C2]'}`} />
+                      <span className={`w-2 h-2 rounded-full ${isDark ? 'bg-rose-400' : 'bg-[#0A66C2]'}`} />
                       <span>{repo.language}</span>
                     </span>
                   )}
-                  <span className="flex items-center gap-1 text-amber-500">
+                  <span className="flex items-center gap-1 text-rose-500">
                     <Star className="w-3.5 h-3.5" />
                     <span>{repo.stargazers_count}</span>
                   </span>

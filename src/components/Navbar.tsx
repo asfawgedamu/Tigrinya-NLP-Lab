@@ -70,8 +70,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
               rel="noopener noreferrer"
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-[6px] border text-xs font-mono font-semibold transition cursor-pointer ${
                 isDark 
-                  ? 'border-slate-800 text-cyan-400 bg-slate-900/60 hover:bg-slate-900' 
-                  : 'border-[#C5CEC8] text-cyan-700 bg-[#F2F5F0] hover:bg-[#E1E6E0]'
+                  ? 'border-slate-800 text-rose-400 bg-slate-900/60 hover:bg-slate-900' 
+                  : 'border-[#C5CEC8] text-rose-700 bg-[#F2F5F0] hover:bg-[#E1E6E0]'
               }`}
               title="View the source code on GitHub"
             >
@@ -91,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
               aria-label="Toggle theme"
             >
               {isDark ? (
-                <Sun className="w-4 h-4 text-cyan-300" />
+                <Sun className="w-4 h-4 text-rose-300" />
               ) : (
                 <Moon className="w-4 h-4 text-[#17262A]" />
               )}
@@ -107,7 +107,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
               }`}
               aria-label="Toggle theme"
             >
-              {isDark ? <Sun className="w-4 h-4 text-cyan-300" /> : <Moon className="w-4 h-4 text-[#17262A]" />}
+              {isDark ? <Sun className="w-4 h-4 text-rose-300" /> : <Moon className="w-4 h-4 text-[#17262A]" />}
             </button>
 
             <button
@@ -137,7 +137,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
                 onClick={() => handleSelectTab(item.id)}
                 className={`w-full text-left py-2.5 px-3 rounded-[6px] text-base transition-colors ${
                   isActive
-                    ? 'font-medium text-cyan-400 ' + (isDark ? 'bg-slate-900/80' : 'bg-[#E1E6E0]')
+                    ? 'font-medium text-rose-400 ' + (isDark ? 'bg-slate-900/80' : 'bg-[#E1E6E0]')
                     : isDark ? 'text-[#9DB0AE] hover:text-white hover:bg-slate-900/80' : 'text-[#516064] hover:text-[#17262A] hover:bg-[#E1E6E0]'
                 }`}
               >

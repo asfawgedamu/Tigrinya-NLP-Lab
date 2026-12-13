@@ -25,7 +25,7 @@ export const ModerationPanel: React.FC<Props> = ({ isDark, reports, loadError })
   if (!isAdmin) {
     return (
       <div className={`p-6 sm:p-8 rounded-[8px] border max-w-md mx-auto space-y-4 text-center my-8 ${isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-[#C5CEC8] shadow-md'}`}>
-        <ShieldCheck className="w-12 h-12 mx-auto text-cyan-400" />
+        <ShieldCheck className="w-12 h-12 mx-auto text-rose-400" />
         <h3 className="font-serif text-xl font-semibold">Admin sign-in</h3>
         <p className={`text-xs leading-relaxed ${muted}`}>
           Misclassification reports are reviewed by the site owner. Sign in with the owner&apos;s Google account to approve or reject them.
@@ -34,11 +34,11 @@ export const ModerationPanel: React.FC<Props> = ({ isDark, reports, loadError })
           <p className={`font-mono text-xs ${muted}`}>Checking access…</p>
         ) : user ? (
           <div className="space-y-3">
-            <p className="font-mono text-xs text-amber-500 break-words">{user.email} is not the admin account.</p>
-            <button type="button" onClick={logOut} className="w-full py-2.5 rounded-[4px] border border-cyan-400/40 text-cyan-500 hover:bg-cyan-500/10 font-mono text-xs transition cursor-pointer">Sign out and try another account</button>
+            <p className="font-mono text-xs text-rose-500 break-words">{user.email} is not the admin account.</p>
+            <button type="button" onClick={logOut} className="w-full py-2.5 rounded-[4px] border border-rose-400/40 text-rose-500 hover:bg-rose-500/10 font-mono text-xs transition cursor-pointer">Sign out and try another account</button>
           </div>
         ) : (
-          <button type="button" onClick={signIn} className="w-full py-2.5 rounded-[4px] bg-cyan-400 hover:bg-cyan-500 text-slate-950 font-mono text-xs font-bold transition cursor-pointer">
+          <button type="button" onClick={signIn} className="w-full py-2.5 rounded-[4px] bg-rose-400 hover:bg-rose-500 text-slate-950 font-mono text-xs font-bold transition cursor-pointer">
             Sign in with Google
           </button>
         )}
@@ -83,7 +83,7 @@ export const ModerationPanel: React.FC<Props> = ({ isDark, reports, loadError })
       <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
         {(['All', 'Pending Validation', 'Approved', 'Rejected'] as const).map((f) => (
           <button key={f} type="button" onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 rounded-[4px] border transition cursor-pointer ${filter === f ? 'bg-cyan-400 text-slate-950 border-cyan-400 font-bold' : isDark ? 'bg-slate-950 border-slate-800 text-[#9DB0AE]' : 'bg-[#f3f2ef] border-[#C5CEC8] text-[#516064]'}`}>
+            className={`px-3 py-1.5 rounded-[4px] border transition cursor-pointer ${filter === f ? 'bg-rose-400 text-slate-950 border-rose-400 font-bold' : isDark ? 'bg-slate-950 border-slate-800 text-[#9DB0AE]' : 'bg-[#f3f2ef] border-[#C5CEC8] text-[#516064]'}`}>
             {f} ({f === 'All' ? reports.length : reports.filter((r) => r.status === f).length})
           </button>
         ))}
@@ -102,14 +102,14 @@ export const ModerationPanel: React.FC<Props> = ({ isDark, reports, loadError })
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono">
               <span className={muted}>{item.timestamp}</span>
               <span className={`self-start sm:self-auto px-2.5 py-0.5 rounded-[4px] font-bold text-[11px] border ${
-                item.status === 'Pending Validation' ? 'bg-amber-500/20 text-amber-600 border-amber-500/40'
+                item.status === 'Pending Validation' ? 'bg-rose-500/20 text-rose-600 border-rose-500/40'
                 : item.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-600 border-emerald-500/40'
                 : 'bg-red-500/20 text-red-500 border-red-500/40'}`}>{item.status}</span>
             </div>
             <div className={`p-3 rounded-[4px] font-serif text-sm break-words border border-inherit ${isDark ? 'bg-white/5' : 'bg-black/5'}`}>“{item.text}”</div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
               <div className="min-w-0"><span className={muted}>Error type</span><div className="font-semibold mt-0.5 break-words">{item.errorType}</div></div>
-              <div className="min-w-0"><span className={muted}>Predicted → suggested</span><div className="font-semibold mt-0.5 text-cyan-500 break-words">{item.predicted} → {item.correct}</div></div>
+              <div className="min-w-0"><span className={muted}>Predicted → suggested</span><div className="font-semibold mt-0.5 text-rose-500 break-words">{item.predicted} → {item.correct}</div></div>
               <div className="min-w-0"><span className={muted}>Expert notes</span><div className="mt-0.5 italic break-words">{item.notes}</div></div>
             </div>
             {item.moderatorComment && (
