@@ -589,10 +589,10 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                     inputText === sample.text
                       ? isDark 
                         ? 'bg-slate-950 border-rose-300 text-[#E6ECE8]' 
-                        : 'bg-white border-rose-400 text-[#17262A] shadow-2xs'
+                        : 'bg-[#f3f2ef] border-rose-400 text-[#17262A] shadow-2xs'
                       : isDark
                         ? 'bg-slate-950/50 border-slate-800 text-[#9DB0AE] hover:text-[#E6ECE8]'
-                        : 'bg-white/80 border-[#C5CEC8] text-[#516064] hover:text-[#17262A]'
+                        : 'bg-[#f3f2ef]/80 border-[#C5CEC8] text-[#516064] hover:text-[#17262A]'
                   }`}
                 >
                   <div className="font-semibold text-[11px] flex items-center justify-between">
@@ -641,7 +641,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                     ['95% CI', tdi.card.evaluation_train_only_model_on_heldout_test.macro_f1_95ci],
                     ['Calibration (ECE)', tdi.card.evaluation_train_only_model_on_heldout_test.ece.toFixed(3)]
                   ].map(([k, v]) => (
-                    <div key={k} className={`p-2 rounded-[4px] border ${isDark ? 'border-slate-700 bg-slate-950/40' : 'border-[#C5CEC8] bg-white'}`}>
+                    <div key={k} className={`p-2 rounded-[4px] border ${isDark ? 'border-slate-700 bg-slate-950/40' : 'border-[#C5CEC8] bg-[#f3f2ef]'}`}>
                       <div className={`text-[10px] font-mono uppercase ${isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}`}>{k}</div>
                       <div className={`text-sm font-mono ${isDark ? 'text-[#E6ECE8]' : 'text-[#17262A]'}`}>{v}</div>
                     </div>
@@ -940,7 +940,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                             className={`px-2 py-0.5 rounded-[3px] font-serif text-xs font-medium border ${
                               isDark 
                                 ? 'bg-slate-950 border-slate-800 text-[#E6ECE8]' 
-                                : 'bg-[#f3f2ef] border-[#C5CEC8] text-[#17262A]'
+                                : 'bg-white border-[#C5CEC8] text-[#17262A]'
                             }`}
                           >
                             {tok}
@@ -1105,7 +1105,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                             className={`px-2.5 py-1 rounded-[3px] font-mono text-xs border transition cursor-pointer ${
                               singleResult.predictedVariety === v
                                 ? 'bg-rose-400 text-white border-rose-400'
-                                : isDark ? 'bg-slate-950 border-slate-800 text-[#9DB0AE] hover:text-[#E6ECE8]' : 'bg-[#f3f2ef] border-[#C5CEC8] text-[#516064]'
+                                : isDark ? 'bg-slate-950 border-slate-800 text-[#9DB0AE] hover:text-[#E6ECE8]' : 'bg-white border-[#C5CEC8] text-[#516064]'
                             }`}
                           >
                             {v}
@@ -1185,7 +1185,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
 
             {fileName && (
               <div className={`p-3 rounded-[4px] border flex items-center justify-between text-xs font-mono ${
-                isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#f3f2ef] border-[#C5CEC8]'
+                isDark ? 'bg-slate-950 border-slate-800' : 'bg-white border-[#C5CEC8]'
               }`}>
                 <div className="flex items-center gap-2">
                   <FileText className="w-4 h-4 text-rose-400" />
@@ -1340,7 +1340,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
 
       {/* Citations and Research Attribution Card */}
       <div className={`p-4 rounded-[6px] border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs ${
-        isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#f3f2ef] border-[#C5CEC8]'
+        isDark ? 'bg-slate-950 border-slate-800' : 'bg-white border-[#C5CEC8]'
       }`}>
         <div className="flex items-center gap-2">
           <Info className="w-4 h-4 text-rose-400 flex-shrink-0" />

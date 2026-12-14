@@ -53,10 +53,7 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12 min-w-0">
       {/* Intro */}
-      <section className="space-y-5 max-w-3xl">
-        <p className={`text-xs font-mono font-semibold uppercase tracking-widest ${accent}`}>
-          {USER_INFO.companyName}
-        </p>
+      <section className={`p-5 sm:p-8 rounded-2xl border space-y-5 ${card}`}>
         <h1 className="font-serif text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
           {USER_INFO.name}
         </h1>
