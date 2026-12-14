@@ -21,7 +21,7 @@ export const ProjectsPage: React.FC = () => {
       <div className={`p-4 sm:p-8 rounded-2xl border backdrop-blur-xl shadow-xl space-y-2 ${
         isDark ? 'border-slate-800 bg-slate-900/80 text-white' : 'border-slate-300 bg-white text-slate-900'
       }`}>
-        <div className="text-xs font-mono font-semibold text-rose-600 dark:text-rose-400 mb-1">
+        <div className="text-xs font-mono font-semibold text-rose-600 dark:text-rose-400 mb-1 uppercase tracking-wider">
           <span>Peer-Reviewed Research &amp; Interactive AI Labs</span>
         </div>
         <h1 className="font-serif text-3xl sm:text-4xl font-extrabold tracking-tight">
@@ -38,7 +38,7 @@ export const ProjectsPage: React.FC = () => {
       }`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-inherit">
           <div>
-            <div className="text-xs font-mono font-bold text-rose-600 dark:text-rose-400 mb-2">
+            <div className="text-xs font-mono font-bold text-rose-600 dark:text-rose-400 mb-2 uppercase tracking-wider">
               Primary Research Lab · OpenReview kiG8qiUFm2u · 92.98% Char-CNN accuracy
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold">
