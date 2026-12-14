@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import confetti from 'canvas-confetti';
 import { useTheme } from '../context/ThemeContext';
 import { SAMPLE_SENTENCES, DialectSample } from '../data/nlpData';
 import { ResearchDataPortal } from './dynamic/ResearchDataPortal';
@@ -270,6 +271,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
         correct: suggestedCorrectVariety,
         notes: feedbackNotes,
       }, isAdmin);
+      confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
       setFeedbackNotes('');
       setShowFeedbackForm(false);
       setExpertFeedback({
@@ -406,6 +408,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
             return runInference(cleanLine, `batch-${idx + 1}`);
           });
           setBatchResults(results);
+          confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
         }).catch(() => {}).finally(() => setIsRunning(false));
       } else {
         // Single line file

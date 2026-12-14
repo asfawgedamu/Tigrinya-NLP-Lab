@@ -39,6 +39,7 @@ const VARIETIES = [
 
 export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
   const { isDark } = useTheme();
+  const [selectedQuickVariety, setSelectedQuickVariety] = React.useState<string>('Z');
   const paper = PUBLICATIONS[0];
 
   const card = isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-slate-300 shadow-sm';
@@ -53,18 +54,55 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12 min-w-0">
       {/* Intro */}
-      <section className={`p-5 sm:p-8 rounded-2xl border space-y-5 ${card}`}>
-        <h1 className="font-serif text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-          {USER_INFO.name}
-        </h1>
-        <p className={`text-lg sm:text-xl leading-relaxed ${muted}`}>{USER_INFO.roleShort}.</p>
-        <p className={`text-base leading-relaxed ${muted}`}>
-          I build language technology for Tigrinya and train engineers at scale. This site hosts the working tools from my
-          MSc research on identifying Tigrinya varieties from text, alongside my résumé and code.
-        </p>
+      <section className={`p-5 sm:p-8 rounded-2xl border space-y-6 ${card}`}>
+        <div className="space-y-3">
+          <h1 className="font-serif text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            {USER_INFO.name}
+          </h1>
+          <p className={`text-lg sm:text-xl leading-relaxed ${muted}`}>{USER_INFO.roleShort}.</p>
+          <p className={`text-base leading-relaxed ${muted}`}>
+            I build language technology for Tigrinya and train engineers at scale. This site hosts the working tools from my
+            MSc research on identifying Tigrinya varieties from text, alongside my résumé and code.
+          </p>
+        </div>
+
+        {/* Interactive Quick-Compare Widget */}
+        <div className={`p-4 sm:p-5 rounded-xl border space-y-3 ${isDark ? 'bg-slate-950 border-slate-700' : 'bg-slate-50 border-slate-300'}`}>
+          <div className="flex items-center justify-between text-xs font-mono">
+            <span className="font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Interactive Dialect Quick-Compare</span>
+            <span className="opacity-70">Click to preview morphological shift</span>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { key: 'Z', label: 'Variety Z (Standard)', prefix: 'ዝ-', sample: 'እቲ ሰብ ንዕኡ ዝገበረ ስራሕ' },
+              { key: 'L', label: 'Variety L (Enderta)', prefix: 'ል-', sample: 'እቲ ሰብ ንዕኡ ልገበረ ስራሕ' },
+              { key: 'D', label: 'Variety D (Rayya)', prefix: 'ድ-', sample: 'እቲ ሰብ ንዕኡ ድገበረ ስራሕ' }
+            ].map((v) => (
+              <button
+                key={v.key}
+                onClick={() => setSelectedQuickVariety(v.key)}
+                className={`p-2.5 rounded-lg border text-left transition cursor-pointer ${
+                  selectedQuickVariety === v.key
+                    ? isDark ? 'bg-slate-900 border-rose-400 text-white shadow-xs' : 'bg-white border-rose-600 text-slate-900 shadow-xs ring-2 ring-rose-500/20'
+                    : isDark ? 'bg-slate-950/50 border-slate-800 text-slate-400 hover:text-slate-200' : 'bg-white/60 border-slate-200 text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <div className="font-bold text-xs">{v.label}</div>
+                <div className="font-mono text-[11px] text-rose-500 mt-0.5">Marker: {v.prefix}</div>
+              </button>
+            ))}
+          </div>
+          <div className={`p-3 rounded-lg border text-xs font-serif ${isDark ? 'bg-slate-900 border-slate-800 text-slate-200' : 'bg-white border-slate-200 text-slate-900'}`}>
+            <span className="font-mono text-[10px] text-rose-500 uppercase font-bold block mb-1">Live Output Preview:</span>
+            “{selectedQuickVariety === 'Z' && 'እቲ ሰብ ንዕኡ ዝገበረ ስራሕ'}
+            {selectedQuickVariety === 'L' && 'እቲ ሰብ ንዕኡ ልገበረ ስራሕ'}
+            {selectedQuickVariety === 'D' && 'እቲ ሰብ ንዕኡ ድገበረ ስራሕ'}”
+          </div>
+        </div>
+
         <div className="flex flex-wrap gap-3 pt-1">
           <button onClick={() => onNavigate('projects')} className={primaryBtn}>
-            <Sparkles className="w-4 h-4" /> Try the Dialect Lab
+            <Sparkles className="w-4 h-4" /> Try the Full Dialect Lab
           </button>
           <button onClick={() => onNavigate('resume')} className={ghostBtn}>
             <FileText className="w-4 h-4" /> Résumé
