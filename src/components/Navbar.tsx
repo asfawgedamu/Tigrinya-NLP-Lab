@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { Menu, X, Moon, Sun, Code2 } from 'lucide-react';
 
-export type ActiveTab = 'home' | 'projects' | 'resume' | 'code' | 'contact';
+export type ActiveTab = 'home' | 'projects' | 'resume' | 'code' | 'blog' | 'contact';
 
 interface NavbarProps {
   activeTab: ActiveTab;
@@ -18,6 +18,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
     { id: 'projects', label: 'Projects' },
     { id: 'resume', label: 'Resume' },
     { id: 'code', label: 'Code' },
+    { id: 'blog', label: 'Newsletter' },
     { id: 'contact', label: 'Contact' }
   ];
 

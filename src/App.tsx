@@ -6,6 +6,7 @@ const ProjectsPage = lazy(() => import('./components/ProjectsPage').then((m) => 
 const InteractiveResume = lazy(() => import('./components/dynamic/InteractiveResume').then((m) => ({ default: m.InteractiveResume })));
 const LiveGitHubExplorer = lazy(() => import('./components/dynamic/LiveGitHubExplorer').then((m) => ({ default: m.LiveGitHubExplorer })));
 const InteractiveContact = lazy(() => import('./components/dynamic/InteractiveContact').then((m) => ({ default: m.InteractiveContact })));
+const NewsletterPortal = lazy(() => import('./components/dynamic/NewsletterPortal').then((m) => ({ default: m.NewsletterPortal })));
 import { CommandPalette } from './components/dynamic/CommandPalette';
 import { useTheme } from './context/ThemeContext';
 
@@ -34,6 +35,8 @@ export default function App() {
       setActiveTab('resume');
     } else if (target === 'github-hub' || target === 'code') {
       setActiveTab('code');
+    } else if (target === 'blog' || target === 'newsletter') {
+      setActiveTab('blog');
     } else if (target === 'contact') {
       setActiveTab('contact');
     } else {
@@ -79,6 +82,10 @@ export default function App() {
 
         {activeTab === 'code' && (
           <LiveGitHubExplorer />
+        )}
+
+        {activeTab === 'blog' && (
+          <NewsletterPortal />
         )}
 
         {activeTab === 'contact' && (

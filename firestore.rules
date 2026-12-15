@@ -83,6 +83,39 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---- Newsletter Articles ----
+    function validArticle(d) {
+      return d.keys().hasAll(['title', 'issueNumber', 'summary', 'content', 'category', 'readTime', 'createdAt', 'publishedDate'])
+        && d.keys().hasOnly(['title', 'issueNumber', 'summary', 'content', 'category', 'readTime', 'createdAt', 'publishedDate'])
+        && isText(d.title, 200)
+        && d.issueNumber is int
+        && isText(d.summary, 500)
+        && isText(d.content, 20000)
+        && d.category in ['NLP Research', 'Engineering', 'AI Training', 'Enterprise Systems']
+        && isText(d.readTime, 50)
+        && d.createdAt == request.time
+        && d.publishedDate is string;
+    }
+
+    match /newsletterArticles/{articleId} {
+      allow read: if true;
+      allow create: if isAdmin() && validArticle(request.resource.data);
+      allow update: if isAdmin() && validArticle(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ---- Newsletter Subscribers ----
+    match /subscribers/{subscriberId} {
+      allow read: if isAdmin();
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasAll(['email', 'createdAt', 'authorUid'])
+        && request.resource.data.keys().hasOnly(['email', 'createdAt', 'authorUid'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 200
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+    }
+
     // ---- Rate Limits (limits/{uid}) ----
     match /limits/{uid} {
       allow read: if true;
