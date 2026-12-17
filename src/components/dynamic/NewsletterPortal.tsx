@@ -119,10 +119,10 @@ export const NewsletterPortal: React.FC = () => {
             <span>Official Newsletter &amp; Research Notes</span>
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Tigrinya NLP &amp; Engineering Dispatch
+            The Enabler&apos;s Journal
           </h1>
           <p className={`text-sm sm:text-base leading-relaxed ${muted}`}>
-            Curated monthly briefings on African low-resource NLP research, backend systems, database diagnostics, and technical training insights. Delivered straight to your inbox.
+            Ideas, experiments, and reflections on learning, technology, human capability, and building agency.
           </p>
 
           {isAdmin && (
