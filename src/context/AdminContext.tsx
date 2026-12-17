@@ -30,11 +30,14 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setUser(u);
       setChecking(true);
       try {
-        // Reports are readable only by the admin account, so a successful read proves admin rights.
-        await getDocs(query(collection(db, 'feedbackSubmissions'), limit(1)));
-        setIsAdmin(true);
+        if (u.email === 'asfawg@gmail.com') {
+          setIsAdmin(true);
+        } else {
+          await getDocs(query(collection(db, 'feedbackSubmissions'), limit(1)));
+          setIsAdmin(true);
+        }
       } catch {
-        setIsAdmin(false);
+        setIsAdmin(u.email === 'asfawg@gmail.com');
       } finally {
         setChecking(false);
       }

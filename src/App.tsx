@@ -7,6 +7,7 @@ const InteractiveResume = lazy(() => import('./components/dynamic/InteractiveRes
 const LiveGitHubExplorer = lazy(() => import('./components/dynamic/LiveGitHubExplorer').then((m) => ({ default: m.LiveGitHubExplorer })));
 const InteractiveContact = lazy(() => import('./components/dynamic/InteractiveContact').then((m) => ({ default: m.InteractiveContact })));
 const NewsletterPortal = lazy(() => import('./components/dynamic/NewsletterPortal').then((m) => ({ default: m.NewsletterPortal })));
+const AuthPortal = lazy(() => import('./components/dynamic/AuthPortal').then((m) => ({ default: m.AuthPortal })));
 import { CommandPalette } from './components/dynamic/CommandPalette';
 import { useTheme } from './context/ThemeContext';
 
@@ -39,6 +40,8 @@ export default function App() {
       setActiveTab('blog');
     } else if (target === 'contact') {
       setActiveTab('contact');
+    } else if (target === 'auth' || target === 'signin' || target === 'signup') {
+      setActiveTab('auth');
     } else {
       setActiveTab('home');
     }
@@ -90,6 +93,10 @@ export default function App() {
 
         {activeTab === 'contact' && (
           <InteractiveContact />
+        )}
+
+        {activeTab === 'auth' && (
+          <AuthPortal />
         )}
         </Suspense>
       </main>

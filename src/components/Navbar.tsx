@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import { useAdmin } from '../context/AdminContext';
 import { Menu, X, Moon, Sun, Code2 } from 'lucide-react';
 
-export type ActiveTab = 'home' | 'projects' | 'resume' | 'code' | 'blog' | 'contact';
+export type ActiveTab = 'home' | 'projects' | 'resume' | 'code' | 'blog' | 'contact' | 'auth';
 
 interface NavbarProps {
   activeTab: ActiveTab;
@@ -12,6 +13,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { toggleTheme, isDark } = useTheme();
+  const { user } = useAdmin();
 
   const navLinks: Array<{ id: ActiveTab; label: string }> = [
     { id: 'home', label: 'Home' },
@@ -19,7 +21,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
     { id: 'resume', label: 'Resume' },
     { id: 'code', label: 'Code' },
     { id: 'blog', label: 'Newsletter' },
-    { id: 'contact', label: 'Contact' }
+    { id: 'contact', label: 'Contact' },
+    { id: 'auth', label: user ? 'Account' : 'Sign In / Sign Up' }
   ];
 
   const handleSelectTab = (tab: ActiveTab) => {
