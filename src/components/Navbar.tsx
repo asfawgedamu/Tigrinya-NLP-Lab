@@ -22,7 +22,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
     { id: 'code', label: 'Code' },
     { id: 'blog', label: 'Newsletter' },
     { id: 'contact', label: 'Contact' },
-    { id: 'auth', label: user ? 'Account' : 'Sign In / Sign Up' }
+    { id: 'auth', label: 'Login' }
   ];
 
   const handleSelectTab = (tab: ActiveTab) => {
@@ -40,34 +40,32 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
           
+          {/* Desktop Navigation Links (Left-aligned standard) */}
+          <nav className="hidden md:flex items-center gap-6" aria-label="Primary">
+            {navLinks.map((item) => {
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleSelectTab(item.id)}
+                  className={`transition-colors duration-200 cursor-pointer pb-1 text-base font-medium ${
+                    isActive
+                      ? isDark 
+                        ? 'border-b-2 border-teal-400 text-white font-bold' 
+                        : 'border-b-2 border-[#0A66C2] text-slate-900 font-bold'
+                      : isDark 
+                        ? 'text-slate-300 hover:text-white border-b-2 border-transparent' 
+                        : 'text-slate-600 hover:text-slate-900 border-b-2 border-transparent'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
 
-
-          {/* Desktop Navigation Links */}
-          <div className="hidden md:flex items-center gap-6 text-base">
-            <nav className="flex items-center gap-6" aria-label="Primary">
-              {navLinks.map((item) => {
-                const isActive = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleSelectTab(item.id)}
-                    className={`transition-colors duration-200 cursor-pointer pb-1 text-base font-medium ${
-                      isActive
-                        ? isDark 
-                          ? 'border-b-2 border-teal-400 text-white font-bold' 
-                          : 'border-b-2 border-[#0A66C2] text-slate-900 font-bold'
-                        : isDark 
-                          ? 'text-slate-300 hover:text-white border-b-2 border-transparent' 
-                          : 'text-slate-600 hover:text-slate-900 border-b-2 border-transparent'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </nav>
-
-            {/* Source code link */}
+          {/* Desktop Right Utilities (Source code & Theme toggle) */}
+          <div className="hidden md:flex items-center gap-3">
             <a
               href="https://github.com/asfawgedamu/Tigrinya-NLP-Lab"
               target="_blank"
@@ -83,7 +81,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
               <span>Source</span>
             </a>
 
-            {/* Dark/Light Theme Toggle */}
             <button
               onClick={toggleTheme}
               className={`p-2 rounded-[6px] border transition-colors cursor-pointer ${
@@ -104,6 +101,15 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
 
           {/* Mobile Menu & Theme Controls */}
           <div className="flex items-center gap-2 md:hidden">
+            <button
+              onClick={() => handleSelectTab('auth')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold border transition ${
+                activeTab === 'auth' ? 'bg-teal-600 text-white' : 'bg-rose-600 text-white'
+              }`}
+            >
+              Login
+            </button>
+
             <button
               onClick={toggleTheme}
               className={`p-2 rounded-[6px] border transition-colors ${
@@ -139,13 +145,13 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
               <button
                 key={item.id}
                 onClick={() => handleSelectTab(item.id)}
-                className={`w-full text-left py-2.5 px-3 rounded-[6px] text-base transition-colors ${
+                className={`w-full text-left py-2.5 px-3 rounded-[6px] text-base transition-colors flex items-center justify-between ${
                   isActive
                     ? 'font-medium text-rose-400 ' + (isDark ? 'bg-slate-900/80' : 'bg-[#E1E6E0]')
                     : isDark ? 'text-[#9DB0AE] hover:text-white hover:bg-slate-900/80' : 'text-[#516064] hover:text-[#17262A] hover:bg-[#E1E6E0]'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
               </button>
             );
           })}

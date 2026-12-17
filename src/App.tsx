@@ -40,7 +40,7 @@ export default function App() {
       setActiveTab('blog');
     } else if (target === 'contact') {
       setActiveTab('contact');
-    } else if (target === 'auth' || target === 'signin' || target === 'signup') {
+    } else if (target === 'auth' || target === 'signin' || target === 'signup' || target === 'login') {
       setActiveTab('auth');
     } else {
       setActiveTab('home');
@@ -55,7 +55,7 @@ export default function App() {
         : 'bg-[#f3f2ef] text-[#17262A]'
     }`}>
       
-      {/* Navigation Header (Home, Projects, Resume, Code, Contact) */}
+      {/* Navigation Header (Home, Projects, Resume, Code, Newsletter, Contact, Login) */}
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
