@@ -15,6 +15,7 @@ export interface NewsletterArticle {
   issueNumber: number;
   summary: string;
   content: string;
+  imageUrl?: string;
   category: 'NLP Research' | 'Engineering' | 'AI Training' | 'Enterprise Systems';
   readTime: string;
   createdAtMs: number;
@@ -31,6 +32,7 @@ export function subscribeNewsletterArticles(onData: (items: NewsletterArticle[])
         issueNumber: Number(x.issueNumber ?? 1),
         summary: x.summary ?? '',
         content: x.content ?? '',
+        imageUrl: x.imageUrl || undefined,
         category: x.category ?? 'NLP Research',
         readTime: x.readTime ?? '5 min read',
         createdAtMs: x.createdAt instanceof Timestamp ? x.createdAt.toMillis() : Date.now(),
@@ -60,19 +62,22 @@ export async function publishNewsletterArticle(input: {
   issueNumber: number;
   summary: string;
   content: string;
+  imageUrl?: string;
   category: NewsletterArticle['category'];
   readTime: string;
 }): Promise<void> {
-  await confirmed(addDoc(collection(db, 'newsletterArticles'), {
+  const data: Record<string, unknown> = {
     title: cleanText(input.title),
     issueNumber: Number(input.issueNumber),
     summary: cleanText(input.summary),
-    content: input.content, // allow markdown/HTML
+    content: input.content,
     category: input.category,
     readTime: cleanText(input.readTime),
     createdAt: serverTimestamp(),
     publishedDate: new Date().toLocaleDateString(undefined, { dateStyle: 'medium' }),
-  }));
+  };
+  if (input.imageUrl?.trim()) data.imageUrl = cleanText(input.imageUrl);
+  await confirmed(addDoc(collection(db, 'newsletterArticles'), data));
 }
 
 export async function deleteNewsletterArticle(id: string): Promise<void> {
