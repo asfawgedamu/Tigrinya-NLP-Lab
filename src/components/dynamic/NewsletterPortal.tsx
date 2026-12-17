@@ -114,7 +114,7 @@ export const NewsletterPortal: React.FC = () => {
       {/* Substack/Beehiiv Style Header & Subscribe Banner */}
       <section className={`p-6 sm:p-10 rounded-2xl border space-y-6 ${card} text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-8`}>
         <div className="space-y-3 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider font-semibold text-rose-600 dark:text-rose-400">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Official Newsletter &amp; Research Notes</span>
           </div>
@@ -139,8 +139,8 @@ export const NewsletterPortal: React.FC = () => {
 
         {/* Subscribe Box */}
         <div className={`w-full sm:w-80 p-5 rounded-xl border space-y-3 ${isDark ? 'bg-slate-950 border-slate-700' : 'bg-slate-50 border-slate-300'}`}>
-          <div className="font-serif font-bold text-base">Subscribe to Dispatches</div>
-          <p className={`text-xs ${faint}`}>Join engineers and researchers receiving each new publication.</p>
+          <div className="font-serif font-bold text-base">Subscribe to the Journal</div>
+          <p className={`text-xs ${faint}`}>Receive new essays, experiments, and reflections directly in your inbox.</p>
 
           {subscribedOk ? (
             <div className="p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-xs font-mono flex items-center gap-2">
