@@ -1,17 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAdmin } from '../../context/AdminContext';
 import {
-  NewsletterArticle, NewsletterSubscriber, subscribeNewsletterArticles, subscribeEmail, publishNewsletterArticle, deleteNewsletterArticle
+  NewsletterArticle, NewsletterSubscriber, NewsletterDispatchLog,
+  subscribeNewsletterArticles, subscribeSubscribers, subscribeDispatchLogs,
+  subscribeEmail, publishNewsletterArticle, updateNewsletterArticle, deleteNewsletterArticle,
+  dispatchNewsletterToSubscribers, calculateReadTime, compressImageFile
 } from '../../lib/newsletter';
 import { describeFirebaseError } from '../../lib/firebase';
-import { Mail, Send, CheckCircle2, BookOpen, Clock, Tag, Sparkles, PlusCircle, Trash2, ArrowRight } from 'lucide-react';
+import { Mail, Send, CheckCircle2, Clock, Sparkles, PlusCircle, Trash2, ArrowRight, Edit3, Image as ImageIcon, Link as LinkIcon, Bold, Italic, List, ListOrdered, Quote, Heading2, Heading3, Upload, Users, SendHorizonal, History, ShieldAlert } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 export const NewsletterPortal: React.FC = () => {
   const { isDark } = useTheme();
   const { isAdmin } = useAdmin();
   const [articles, setArticles] = useState<NewsletterArticle[]>([]);
+  const [subscribers, setSubscribers] = useState<NewsletterSubscriber[]>([]);
+  const [dispatchLogs, setDispatchLogs] = useState<NewsletterDispatchLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -24,32 +29,48 @@ export const NewsletterPortal: React.FC = () => {
   // Selected article reader state
   const [selectedArticle, setSelectedArticle] = useState<NewsletterArticle | null>(null);
 
-  // Admin Publish Modal state
+  // Admin Publish / Edit Modal state
   const [showPublishModal, setShowPublishModal] = useState(false);
+  const [editingArticleId, setEditingArticleId] = useState<string | null>(null);
   const [pubTitle, setPubTitle] = useState('');
   const [pubIssue, setPubIssue] = useState(1);
   const [pubSummary, setPubSummary] = useState('');
   const [pubContent, setPubContent] = useState('');
   const [pubImageUrl, setPubImageUrl] = useState('');
-  const [pubCategory, setPubCategory] = useState<NewsletterArticle['category']>('NLP Research');
-  const [pubReadTime, setPubReadTime] = useState('5 min read');
+  const [pubCategory, setPubCategory] = useState('NLP Research');
+  const [customCategoryInput, setCustomCategoryInput] = useState('');
+  const [isAddingCustomCategory, setIsAddingCustomCategory] = useState(false);
+  const [pubReadTime, setPubReadTime] = useState('3 min read');
+  const [manualReadTimeOverride, setManualReadTimeOverride] = useState(false);
+  const [sendEmailOnPublish, setSendEmailOnPublish] = useState(true);
   const [publishing, setPublishing] = useState(false);
+  const [dispatchingId, setDispatchingId] = useState<string | null>(null);
   const [pubError, setPubError] = useState<string | null>(null);
 
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const defaultCategories = ['NLP Research', 'Engineering', 'AI Training', 'Enterprise Systems'];
+  const allCategories = Array.from(new Set([...defaultCategories, ...articles.map(a => a.category)]));
+
   useEffect(() => {
-    const unsub = subscribeNewsletterArticles(
-      (items) => {
-        setArticles(items);
-        setLoading(false);
-        setLoadError(null);
-      },
-      (err) => {
-        setLoadError(describeFirebaseError(err));
-        setLoading(false);
-      }
+    const unsubArticles = subscribeNewsletterArticles(
+      (items) => { setArticles(items); setLoading(false); setLoadError(null); },
+      (err) => { setLoadError(describeFirebaseError(err)); setLoading(false); }
     );
-    return () => unsub();
+    const unsubSubs = subscribeSubscribers((items) => setSubscribers(items), () => {});
+    const unsubLogs = subscribeDispatchLogs((items) => setDispatchLogs(items), () => {});
+    return () => {
+      unsubArticles();
+      unsubSubs();
+      unsubLogs();
+    };
   }, []);
+
+  useEffect(() => {
+    if (!manualReadTimeOverride) {
+      setPubReadTime(calculateReadTime(pubContent));
+    }
+  }, [pubContent, manualReadTimeOverride]);
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,27 +89,63 @@ export const NewsletterPortal: React.FC = () => {
     }
   };
 
+  const handleOpenPublish = (art?: NewsletterArticle) => {
+    if (art) {
+      setEditingArticleId(art.id);
+      setPubTitle(art.title);
+      setPubIssue(art.issueNumber);
+      setPubSummary(art.summary);
+      setPubContent(art.content);
+      setPubImageUrl(art.imageUrl || '');
+      setPubCategory(art.category);
+      setPubReadTime(art.readTime);
+      setSendEmailOnPublish(false); // Default unchecked for edits
+    } else {
+      setEditingArticleId(null);
+      setPubTitle('');
+      setPubIssue(articles.length + 1);
+      setPubSummary('');
+      setPubContent('');
+      setPubImageUrl('');
+      setPubCategory('NLP Research');
+      setPubReadTime('3 min read');
+      setSendEmailOnPublish(true); // Default checked for new posts
+    }
+    setManualReadTimeOverride(false);
+    setPubError(null);
+    setShowPublishModal(true);
+  };
+
   const handlePublish = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pubTitle.trim() || !pubContent.trim()) return;
     setPublishing(true);
     setPubError(null);
+    const finalCategory = isAddingCustomCategory && customCategoryInput.trim() ? customCategoryInput.trim() : pubCategory;
     try {
-      await publishNewsletterArticle({
-        title: pubTitle,
-        issueNumber: Number(pubIssue),
-        summary: pubSummary,
-        content: pubContent,
-        imageUrl: pubImageUrl,
-        category: pubCategory,
-        readTime: pubReadTime,
-      });
+      if (editingArticleId) {
+        await updateNewsletterArticle(editingArticleId, {
+          title: pubTitle,
+          issueNumber: Number(pubIssue),
+          summary: pubSummary,
+          content: pubContent,
+          imageUrl: pubImageUrl,
+          category: finalCategory,
+          readTime: pubReadTime,
+        });
+      } else {
+        await publishNewsletterArticle({
+          title: pubTitle,
+          issueNumber: Number(pubIssue),
+          summary: pubSummary,
+          content: pubContent,
+          imageUrl: pubImageUrl,
+          category: finalCategory,
+          readTime: pubReadTime,
+          sendEmailOnPublish,
+        });
+      }
       setShowPublishModal(false);
-      setPubTitle('');
-      setPubSummary('');
-      setPubContent('');
-      setPubImageUrl('');
-      setPubIssue(prev => prev + 1);
       confetti({ particleCount: 100, spread: 90, origin: { y: 0.6 } });
     } catch (err) {
       setPubError(describeFirebaseError(err));
@@ -106,15 +163,157 @@ export const NewsletterPortal: React.FC = () => {
     }
   };
 
+  const handleManualDispatch = async (art: NewsletterArticle) => {
+    if (!window.confirm(`Send Issue #${art.issueNumber} ("${art.title}") to all active subscribers?`)) return;
+    setDispatchingId(art.id);
+    try {
+      const count = await dispatchNewsletterToSubscribers(art.id, art);
+      alert(`Successfully dispatched issue to ${count} active subscribers! (Simulation mode / API ready)`);
+    } catch (err) {
+      alert(`Dispatch failed: ${describeFirebaseError(err)}`);
+    } finally {
+      setDispatchingId(null);
+    }
+  };
+
+  const handleCoverImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImageFile(file);
+      setPubImageUrl(compressed);
+    } catch {
+      alert('Failed to process image file.');
+    }
+  };
+
+  const insertFormatting = (prefix: string, suffix = '') => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const val = ta.value;
+    const selected = val.substring(start, end);
+    const replacement = `${prefix}${selected || 'text'}${suffix}`;
+    const newVal = val.substring(0, start) + replacement + val.substring(end);
+    setPubContent(newVal);
+    setTimeout(() => {
+      ta.focus();
+      ta.setSelectionRange(start + prefix.length, start + prefix.length + (selected.length || 4));
+    }, 0);
+  };
+
+  const handleLinkInsert = () => {
+    const url = prompt('Enter hyperlink URL:', 'https://');
+    if (!url) return;
+    insertFormatting('[', `](${url})`);
+  };
+
+  const handleInlineImageUpload = async () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      try {
+        const base64 = await compressImageFile(file, 900, 0.8);
+        const mdImage = `\n![Inline Image](${base64})\n`;
+        const ta = textareaRef.current;
+        if (ta) {
+          const start = ta.selectionStart;
+          const val = ta.value;
+          setPubContent(val.substring(0, start) + mdImage + val.substring(start));
+        } else {
+          setPubContent(prev => prev + mdImage);
+        }
+      } catch {
+        alert('Failed to insert inline image.');
+      }
+    };
+    input.click();
+  };
+
+  const handleTextareaPaste = async (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.type.indexOf('image') !== -1) {
+        e.preventDefault();
+        const file = item.getAsFile();
+        if (!file) continue;
+        try {
+          const base64 = await compressImageFile(file, 900, 0.8);
+          const mdImage = `\n![Pasted Image](${base64})\n`;
+          const ta = textareaRef.current;
+          if (ta) {
+            const start = ta.selectionStart;
+            const val = ta.value;
+            setPubContent(val.substring(0, start) + mdImage + val.substring(start));
+          } else {
+            setPubContent(prev => prev + mdImage);
+          }
+        } catch {
+          alert('Failed to paste image.');
+        }
+        break;
+      }
+    }
+  };
+
+  const renderRichContent = (text: string) => {
+    if (!text) return null;
+    const paragraphs = text.split('\n\n');
+    return paragraphs.map((p, idx) => {
+      let trimmed = p.trim();
+      if (trimmed.startsWith('## ')) {
+        return <h2 key={idx} className="font-serif text-xl sm:text-2xl font-bold mt-6 mb-3">{trimmed.replace('## ', '')}</h2>;
+      }
+      if (trimmed.startsWith('### ')) {
+        return <h3 key={idx} className="font-serif text-lg sm:text-xl font-bold mt-4 mb-2">{trimmed.replace('### ', '')}</h3>;
+      }
+      if (trimmed.startsWith('> ')) {
+        return (
+          <blockquote key={idx} className="border-l-4 border-rose-500 pl-4 italic my-4 text-slate-700 dark:text-slate-300">
+            {trimmed.replace('> ', '')}
+          </blockquote>
+        );
+      }
+      if (trimmed.startsWith('![')) {
+        const match = trimmed.match(/!\[(.*?)\]\((.*?)\)/);
+        if (match) {
+          return (
+            <div key={idx} className="my-4 rounded-xl overflow-hidden border border-inherit bg-slate-100 dark:bg-slate-800">
+              <img src={match[2]} alt={match[1]} className="w-full max-h-[450px] object-cover" />
+            </div>
+          );
+        }
+      }
+
+      let formattedHtml = trimmed
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-rose-600 dark:text-rose-400 underline font-semibold">$1</a>');
+
+      return (
+        <p
+          key={idx}
+          className="leading-relaxed my-2"
+          dangerouslySetInnerHTML={{ __html: formattedHtml }}
+        />
+      );
+    });
+  };
+
+  const activeSubCount = subscribers.filter(s => s.active !== false).length;
   const card = isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-slate-300 shadow-sm';
   const muted = isDark ? 'text-slate-300' : 'text-slate-700';
   const faint = isDark ? 'text-slate-400' : 'text-slate-600';
-  const accent = isDark ? 'text-rose-400' : 'text-rose-700';
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10 min-w-0">
       
-      {/* Substack/Beehiiv Style Header & Subscribe Banner */}
+      {/* Header & Subscribe Banner */}
       <section className={`p-6 sm:p-10 rounded-2xl border space-y-6 ${card} text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-8`}>
         <div className="space-y-3 max-w-2xl">
           <div className="text-xs font-mono uppercase tracking-wider font-semibold text-rose-600 dark:text-rose-400">
@@ -127,16 +326,20 @@ export const NewsletterPortal: React.FC = () => {
             Ideas, experiments, and reflections on learning, technology, human capability, and building agency.
           </p>
 
-          {isAdmin && (
-            <div className="pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            {isAdmin && (
               <button
-                onClick={() => setShowPublishModal(true)}
+                onClick={() => handleOpenPublish()}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-mono text-xs font-bold transition cursor-pointer"
               >
                 <PlusCircle className="w-4 h-4" /> Publish New Issue
               </button>
+            )}
+            <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-mono text-xs">
+              <Users className="w-3.5 h-3.5" />
+              <span>{activeSubCount} Active Subscribers</span>
             </div>
-          )}
+          </div>
         </div>
 
         {/* Subscribe Box */}
@@ -174,6 +377,54 @@ export const NewsletterPortal: React.FC = () => {
           )}
         </div>
       </section>
+
+      {/* Admin Distribution Dashboard & Logs */}
+      {isAdmin && (
+        <section className={`p-6 rounded-2xl border space-y-4 ${card}`}>
+          <div className="flex items-center justify-between border-b pb-3 border-inherit">
+            <div className="flex items-center gap-2 font-serif font-bold text-lg">
+              <History className="w-5 h-5 text-rose-500" />
+              <span>Newsletter Distribution &amp; Delivery Log</span>
+            </div>
+            <span className={`text-xs font-mono ${faint}`}>{dispatchLogs.length} Dispatches Recorded</span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs font-mono">
+              <thead>
+                <tr className={`border-b ${isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200 text-slate-600'}`}>
+                  <th className="pb-2.5 font-semibold">Issue</th>
+                  <th className="pb-2.5 font-semibold">Article Title</th>
+                  <th className="pb-2.5 font-semibold">Recipients</th>
+                  <th className="pb-2.5 font-semibold">Status</th>
+                  <th className="pb-2.5 font-semibold">Dispatched At</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-inherit">
+                {dispatchLogs.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-6 text-center opacity-60">No email dispatches recorded yet. Publish an issue with email delivery enabled.</td>
+                  </tr>
+                ) : (
+                  dispatchLogs.map((log) => (
+                    <tr key={log.id} className="hover:bg-slate-500/5 transition">
+                      <td className="py-3 font-bold text-rose-600 dark:text-rose-400">#{log.issueNumber}</td>
+                      <td className="py-3 font-semibold truncate max-w-xs">{log.articleTitle}</td>
+                      <td className="py-3">{log.recipientCount} subscribers</td>
+                      <td className="py-3">
+                        <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">
+                          {log.status.toUpperCase()}
+                        </span>
+                      </td>
+                      <td className="py-3 opacity-80">{log.dispatchedAt}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {/* Published Issues Archive */}
       <section className="space-y-6">
@@ -223,21 +474,44 @@ export const NewsletterPortal: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-inherit flex items-center justify-between">
+                <div className="pt-4 border-t border-inherit flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-1.5 text-xs font-mono opacity-70">
                     <Clock className="w-3.5 h-3.5" />
                     <span>{art.readTime}</span>
+                    {art.emailSentAt && (
+                      <span className="text-emerald-600 dark:text-emerald-400 ml-2">✓ Emailed ({art.recipientCount || 0})</span>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-2">
                     {isAdmin && (
-                      <button
-                        onClick={() => handleDelete(art.id)}
-                        className="p-1.5 rounded text-red-500 hover:bg-red-500/10 transition cursor-pointer"
-                        title="Delete issue"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <>
+                        {(!art.emailSentAt || art.dispatchStatus !== 'sent') && (
+                          <button
+                            onClick={() => handleManualDispatch(art)}
+                            disabled={dispatchingId === art.id}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-mono font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer"
+                            title="Send to Subscribers"
+                          >
+                            <SendHorizonal className="w-3.5 h-3.5" />
+                            <span>{dispatchingId === art.id ? 'Sending…' : 'Send to Subs'}</span>
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleOpenPublish(art)}
+                          className="p-1.5 rounded text-teal-600 hover:bg-teal-500/10 transition cursor-pointer"
+                          title="Edit issue"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(art.id)}
+                          className="p-1.5 rounded text-red-500 hover:bg-red-500/10 transition cursor-pointer"
+                          title="Delete issue"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </>
                     )}
                     <button
                       onClick={() => setSelectedArticle(art)}
@@ -292,11 +566,7 @@ export const NewsletterPortal: React.FC = () => {
             )}
 
             <div className="article-body space-y-4 pt-2">
-              {selectedArticle.content.split('\n\n').map((paragraph, idx) => (
-                <p key={idx} className="leading-relaxed">
-                  {paragraph}
-                </p>
-              ))}
+              {renderRichContent(selectedArticle.content)}
             </div>
 
             <div className="pt-6 border-t border-inherit flex items-center justify-between">
@@ -312,14 +582,16 @@ export const NewsletterPortal: React.FC = () => {
         </div>
       )}
 
-      {/* Admin Publish Modal */}
+      {/* Admin Publish / Edit Modal */}
       {showPublishModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-          <div className={`w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 rounded-2xl border space-y-5 shadow-2xl ${
+          <div className={`w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 rounded-2xl border space-y-5 shadow-2xl ${
             isDark ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-300 text-slate-900'
           }`}>
             <div className="flex items-center justify-between pb-3 border-b border-inherit">
-              <h3 className="font-serif text-xl font-bold">Publish New Newsletter Issue</h3>
+              <h3 className="font-serif text-xl font-bold">
+                {editingArticleId ? 'Edit Newsletter Issue' : 'Publish New Newsletter Issue'}
+              </h3>
               <button
                 onClick={() => setShowPublishModal(false)}
                 className="text-xs font-mono px-2.5 py-1 rounded border border-slate-400 cursor-pointer"
@@ -353,42 +625,109 @@ export const NewsletterPortal: React.FC = () => {
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-mono font-semibold">Cover Image URL (Optional)</label>
-                <input
-                  type="url"
-                  placeholder="https://images.unsplash.com/... or image URL"
-                  value={pubImageUrl}
-                  onChange={(e) => setPubImageUrl(e.target.value)}
-                  className={`w-full p-2.5 rounded-lg border text-xs font-mono ${isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
-                />
+              {/* Cover Image Upload, Paste & URL support */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-mono font-semibold flex items-center justify-between">
+                  <span>Cover Image (URL, Upload, or Paste Ctrl+V)</span>
+                  {pubImageUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setPubImageUrl('')}
+                      className="text-red-500 hover:underline text-[11px]"
+                    >
+                      Remove Cover Image
+                    </button>
+                  )}
+                </label>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="url"
+                    placeholder="https://... or paste image"
+                    value={pubImageUrl.startsWith('data:') ? '[Compressed Image Attached]' : pubImageUrl}
+                    onChange={(e) => setPubImageUrl(e.target.value)}
+                    className={`flex-1 p-2.5 rounded-lg border text-xs font-mono ${isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
+                  />
+                  <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-dashed border-rose-500/50 bg-rose-500/10 text-rose-600 dark:text-rose-400 font-mono text-xs font-bold cursor-pointer hover:bg-rose-500/20 transition">
+                    <Upload className="w-4 h-4" />
+                    <span>Upload File</span>
+                    <input type="file" accept="image/*" onChange={handleCoverImageFile} className="hidden" />
+                  </label>
+                </div>
+                {pubImageUrl && (
+                  <div className="w-full h-32 rounded-xl overflow-hidden border border-inherit bg-slate-100 dark:bg-slate-800 mt-2">
+                    <img src={pubImageUrl} alt="Cover Preview" className="w-full h-full object-cover" />
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-mono font-semibold">Category</label>
+                  <label className="text-xs font-mono font-semibold">Category (Select or add custom)</label>
                   <select
-                    value={pubCategory}
-                    onChange={(e) => setPubCategory(e.target.value as NewsletterArticle['category'])}
+                    value={isAddingCustomCategory ? 'custom' : pubCategory}
+                    onChange={(e) => {
+                      if (e.target.value === 'custom') {
+                        setIsAddingCustomCategory(true);
+                      } else {
+                        setIsAddingCustomCategory(false);
+                        setPubCategory(e.target.value);
+                      }
+                    }}
                     className={`w-full p-2.5 rounded-lg border text-xs font-mono ${isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
                   >
-                    <option value="NLP Research">NLP Research</option>
-                    <option value="Engineering">Engineering</option>
-                    <option value="AI Training">AI Training</option>
-                    <option value="Enterprise Systems">Enterprise Systems</option>
+                    {allCategories.map(cat => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
+                    <option value="custom">+ Add custom category...</option>
                   </select>
+                  {isAddingCustomCategory && (
+                    <input
+                      type="text"
+                      placeholder="Enter new category name..."
+                      value={customCategoryInput}
+                      onChange={(e) => setCustomCategoryInput(e.target.value)}
+                      className={`mt-2 w-full p-2.5 rounded-lg border text-xs font-mono ${isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
+                    />
+                  )}
                 </div>
+
                 <div className="space-y-1">
-                  <label className="text-xs font-mono font-semibold">Read Time</label>
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-mono font-semibold">Read Time</label>
+                    <button
+                      type="button"
+                      onClick={() => setManualReadTimeOverride(!manualReadTimeOverride)}
+                      className="text-[10px] font-mono text-rose-500 hover:underline"
+                    >
+                      {manualReadTimeOverride ? 'Use Auto' : 'Manual Override'}
+                    </button>
+                  </div>
                   <input
                     type="text"
                     required
+                    readOnly={!manualReadTimeOverride}
                     value={pubReadTime}
                     onChange={(e) => setPubReadTime(e.target.value)}
-                    className={`w-full p-2.5 rounded-lg border text-xs font-mono ${isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
+                    className={`w-full p-2.5 rounded-lg border text-xs font-mono ${!manualReadTimeOverride ? 'opacity-80' : ''} ${isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
                   />
                 </div>
               </div>
+
+              {/* Email Dispatch Toggle */}
+              {!editingArticleId && (
+                <div className={`p-3.5 rounded-xl border flex items-center gap-3 ${isDark ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-300'}`}>
+                  <input
+                    type="checkbox"
+                    id="sendEmailToggle"
+                    checked={sendEmailOnPublish}
+                    onChange={(e) => setSendEmailOnPublish(e.target.checked)}
+                    className="w-4 h-4 accent-rose-600 rounded cursor-pointer"
+                  />
+                  <label htmlFor="sendEmailToggle" className="text-xs font-mono font-semibold cursor-pointer">
+                    Email this issue to all active subscribers ({activeSubCount}) on publish
+                  </label>
+                </div>
+              )}
 
               <div className="space-y-1">
                 <label className="text-xs font-mono font-semibold">Scroll-Stopping Summary (Hook / Preview text)</label>
@@ -402,15 +741,32 @@ export const NewsletterPortal: React.FC = () => {
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-mono font-semibold">Full Article Content &amp; Subheadings (Paragraphs separated by blank lines)</label>
+              {/* Rich Text Editor Toolbar & Textarea */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-mono font-semibold">Full Article Content &amp; Subheadings</label>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <button type="button" onClick={() => insertFormatting('**', '**')} className="p-1 rounded hover:bg-slate-500/20" title="Bold"><Bold className="w-3.5 h-3.5" /></button>
+                    <button type="button" onClick={() => insertFormatting('*', '*')} className="p-1 rounded hover:bg-slate-500/20" title="Italic"><Italic className="w-3.5 h-3.5" /></button>
+                    <button type="button" onClick={() => insertFormatting('## ')} className="p-1 rounded hover:bg-slate-500/20" title="Heading 2"><Heading2 className="w-3.5 h-3.5" /></button>
+                    <button type="button" onClick={() => insertFormatting('### ')} className="p-1 rounded hover:bg-slate-500/20" title="Heading 3"><Heading3 className="w-3.5 h-3.5" /></button>
+                    <button type="button" onClick={() => insertFormatting('> ')} className="p-1 rounded hover:bg-slate-500/20" title="Blockquote"><Quote className="w-3.5 h-3.5" /></button>
+                    <button type="button" onClick={() => insertFormatting('- ')} className="p-1 rounded hover:bg-slate-500/20" title="Bullet List"><List className="w-3.5 h-3.5" /></button>
+                    <button type="button" onClick={() => insertFormatting('1. ')} className="p-1 rounded hover:bg-slate-500/20" title="Numbered List"><ListOrdered className="w-3.5 h-3.5" /></button>
+                    <button type="button" onClick={handleLinkInsert} className="p-1 rounded hover:bg-slate-500/20" title="Insert Link"><LinkIcon className="w-3.5 h-3.5" /></button>
+                    <button type="button" onClick={handleInlineImageUpload} className="p-1 rounded hover:bg-slate-500/20 text-rose-500" title="Upload Inline Image"><ImageIcon className="w-3.5 h-3.5" /></button>
+                  </div>
+                </div>
+
                 <textarea
+                  ref={textareaRef}
                   required
-                  rows={8}
-                  placeholder="Write your article content here with subheadings…"
+                  rows={9}
+                  placeholder="Write your article content here with rich formatting or paste images (Ctrl+V)..."
                   value={pubContent}
                   onChange={(e) => setPubContent(e.target.value)}
-                  className={`w-full p-2.5 rounded-lg border text-xs font-mono ${isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
+                  onPaste={handleTextareaPaste}
+                  className={`w-full p-3 rounded-lg border text-xs font-mono leading-relaxed ${isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
                 />
               </div>
 
@@ -429,7 +785,7 @@ export const NewsletterPortal: React.FC = () => {
                   disabled={publishing}
                   className="px-5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white font-mono text-xs font-bold transition cursor-pointer"
                 >
-                  {publishing ? 'Publishing…' : 'Publish Issue'}
+                  {publishing ? 'Saving…' : editingArticleId ? 'Save Changes' : 'Publish Issue'}
                 </button>
               </div>
             </form>
@@ -440,4 +796,3 @@ export const NewsletterPortal: React.FC = () => {
     </div>
   );
 };
-
