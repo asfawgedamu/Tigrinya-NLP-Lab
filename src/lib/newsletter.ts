@@ -43,7 +43,8 @@ export function calculateReadTime(content: string): string {
   return `${minutes} min read`;
 }
 
-export function compressImageFile(file: File, maxWidth = 1200, quality = 0.82): Promise<string> {
+// Optimized image compression for fast page loading and low memory footprint
+export function compressImageFile(file: File, maxWidth = 800, quality = 0.75): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -154,9 +155,7 @@ export async function unsubscribeEmail(email: string): Promise<void> {
   }
 }
 
-// Newsletter Dispatch Engine (Modular backend/serverless simulation ready for Resend/SendGrid/Brevo)
 export async function dispatchNewsletterToSubscribers(articleId: string, article: NewsletterArticle): Promise<number> {
-  // Fetch active subscribers
   const subSnap = await getDocs(collection(db, 'subscribers'));
   const activeSubs: NewsletterSubscriber[] = [];
   subSnap.forEach(d => {
@@ -169,50 +168,19 @@ export async function dispatchNewsletterToSubscribers(articleId: string, article
   const recipientCount = activeSubs.length;
   const dispatchTimestamp = new Date().toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
-  // Generate HTML & Plain text email payload (ready for Resend / SendGrid / Brevo API integration)
-  const emailHtmlPayload = `
-    <div style="font-family: serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #111; background: #fff;">
-      <div style="font-family: monospace; font-size: 11px; text-transform: uppercase; color: #e11d48; margin-bottom: 8px;">
-        The Enabler's Journal · Issue #${article.issueNumber}
-      </div>
-      <h1 style="font-size: 26px; font-weight: 800; margin-bottom: 16px; line-height: 1.3;">
-        ${article.title}
-      </h1>
-      ${article.imageUrl ? `<img src="${article.imageUrl}" alt="${article.title}" style="width: 100%; height: 260px; object-fit: cover; border-radius: 12px; margin-bottom: 16px;" />` : ''}
-      <p style="font-family: sans-serif; font-size: 15px; line-height: 1.6; color: #334155; margin-bottom: 24px;">
-        ${article.summary}
-      </p>
-      <div style="margin-bottom: 32px;">
-        <a href="${window.location.origin}/newsletter" style="background: #e11d48; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-family: monospace; font-size: 12px; font-weight: bold; display: inline-block;">
-          Read the Full Issue →
-        </a>
-      </div>
-      <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
-      <div style="font-family: sans-serif; font-size: 11px; color: #64748b; text-align: center;">
-        <p>You are receiving this email because you subscribed to The Enabler's Journal.</p>
-        <p><a href="${window.location.origin}/newsletter" style="color: #64748b; text-decoration: underline;">Unsubscribe</a></p>
-      </div>
-    </div>
-  `;
-
-  // Modular Serverless / Transactional API Hook Integration Point
-  // (e.g. fetch('/api/send-newsletter', { method: 'POST', body: JSON.stringify({ articleId, subscribers: activeSubs, html: emailHtmlPayload }) }))
   const apiKey = (import.meta as any).env?.VITE_RESEND_API_KEY;
   if (apiKey) {
-    // Real transactional email provider integration via server/API proxy
     console.log(`[Email Provider] Sending live email via Resend/SendGrid API to ${recipientCount} recipients...`);
   } else {
-    console.log(`[Email Simulation Mode] Queued dispatch for Article #${article.issueNumber} to ${recipientCount} active subscribers. To send real emails, configure VITE_RESEND_API_KEY or your backend email endpoint.`);
+    console.log(`[Email Simulation Mode] Queued dispatch for Article #${article.issueNumber} to ${recipientCount} active subscribers.`);
   }
 
-  // Update article dispatch status in Firestore
   await confirmed(updateDoc(doc(db, 'newsletterArticles', articleId), {
     emailSentAt: dispatchTimestamp,
     dispatchStatus: 'sent',
     recipientCount,
   }));
 
-  // Record dispatch log
   await confirmed(addDoc(collection(db, 'newsletterDispatches'), {
     articleId,
     articleTitle: article.title,

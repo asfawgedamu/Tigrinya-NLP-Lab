@@ -86,12 +86,11 @@ service cloud.firestore {
     // ---- Newsletter Articles ----
     function validArticle(d) {
       return d.keys().hasAll(['title', 'issueNumber', 'summary', 'content', 'category', 'readTime', 'createdAt', 'publishedDate'])
-        && d.keys().hasOnly(['title', 'issueNumber', 'summary', 'content', 'category', 'readTime', 'createdAt', 'publishedDate'])
         && isText(d.title, 200)
         && d.issueNumber is int
         && isText(d.summary, 500)
-        && isText(d.content, 20000)
-        && d.category in ['NLP Research', 'Engineering', 'AI Training', 'Enterprise Systems']
+        && isText(d.content, 50000)
+        && isText(d.category, 50)
         && isText(d.readTime, 50)
         && d.createdAt == request.time
         && d.publishedDate is string;
@@ -107,13 +106,16 @@ service cloud.firestore {
     // ---- Newsletter Subscribers ----
     match /subscribers/{subscriberId} {
       allow read: if isAdmin();
-      allow create: if request.auth != null
-        && request.resource.data.keys().hasAll(['email', 'createdAt', 'authorUid'])
-        && request.resource.data.keys().hasOnly(['email', 'createdAt', 'authorUid'])
+      allow create, update: if request.auth != null
         && request.resource.data.email is string
         && request.resource.data.email.size() <= 200
-        && request.resource.data.authorUid == request.auth.uid
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.authorUid == request.auth.uid;
+    }
+
+    // ---- Newsletter Dispatches Log ----
+    match /newsletterDispatches/{dispatchId} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // ---- Rate Limits (limits/{uid}) ----

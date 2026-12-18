@@ -20,6 +20,12 @@ export const NewsletterPortal: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // Pagination state (4 articles per page)
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 4;
+  const totalPages = Math.ceil(articles.length / itemsPerPage);
+  const paginatedArticles = articles.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
   // Subscription state
   const [emailInput, setEmailInput] = useState('');
   const [subscribing, setSubscribing] = useState(false);
@@ -448,139 +454,175 @@ export const NewsletterPortal: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {articles.map((art) => (
-              <article key={art.id} className={`p-6 rounded-2xl border space-y-4 flex flex-col justify-between transition-all hover:shadow-md ${card}`}>
-                <div className="space-y-3">
-                  {art.imageUrl && (
-                    <div className="w-full h-44 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800 border border-inherit mb-3">
-                      <img src={art.imageUrl} alt={art.title} className="w-full h-full object-cover" />
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {paginatedArticles.map((art) => (
+                <article key={art.id} className={`p-6 rounded-2xl border space-y-4 flex flex-col justify-between transition-all hover:shadow-md ${card}`}>
+                  <div className="space-y-3">
+                    {art.imageUrl && (
+                      <div className="w-full h-44 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800 border border-inherit mb-3">
+                        <img src={art.imageUrl} alt={art.title} className="w-full h-full object-cover" />
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between text-xs font-mono">
+                      <span className="px-2.5 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold">
+                        Issue #{art.issueNumber} · {art.category}
+                      </span>
+                      <span className={faint}>{art.publishedDate}</span>
                     </div>
-                  )}
 
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="px-2.5 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold">
-                      Issue #{art.issueNumber} · {art.category}
-                    </span>
-                    <span className={faint}>{art.publishedDate}</span>
+                    <h3 className="font-serif text-xl font-bold leading-snug hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer" onClick={() => setSelectedArticle(art)}>
+                      {art.title}
+                    </h3>
+
+                    <p className={`text-sm line-clamp-3 leading-relaxed ${muted}`}>
+                      {art.summary}
+                    </p>
                   </div>
 
-                  <h3 className="font-serif text-xl font-bold leading-snug hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer" onClick={() => setSelectedArticle(art)}>
-                    {art.title}
-                  </h3>
+                  <div className="pt-4 border-t border-inherit flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-1.5 text-xs font-mono opacity-70">
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>{art.readTime}</span>
+                      {art.emailSentAt && (
+                        <span className="text-emerald-600 dark:text-emerald-400 ml-2">✓ Emailed ({art.recipientCount || 0})</span>
+                      )}
+                    </div>
 
-                  <p className={`text-sm line-clamp-3 leading-relaxed ${muted}`}>
-                    {art.summary}
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-inherit flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-1.5 text-xs font-mono opacity-70">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>{art.readTime}</span>
-                    {art.emailSentAt && (
-                      <span className="text-emerald-600 dark:text-emerald-400 ml-2">✓ Emailed ({art.recipientCount || 0})</span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    {isAdmin && (
-                      <>
-                        {(!art.emailSentAt || art.dispatchStatus !== 'sent') && (
+                    <div className="flex items-center gap-2">
+                      {isAdmin && (
+                        <>
+                          {(!art.emailSentAt || art.dispatchStatus !== 'sent') && (
+                            <button
+                              onClick={() => handleManualDispatch(art)}
+                              disabled={dispatchingId === art.id}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-mono font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer"
+                              title="Send to Subscribers"
+                            >
+                              <SendHorizonal className="w-3.5 h-3.5" />
+                              <span>{dispatchingId === art.id ? 'Sending…' : 'Send to Subs'}</span>
+                            </button>
+                          )}
                           <button
-                            onClick={() => handleManualDispatch(art)}
-                            disabled={dispatchingId === art.id}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-mono font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer"
-                            title="Send to Subscribers"
+                            onClick={() => handleOpenPublish(art)}
+                            className="p-1.5 rounded text-teal-600 hover:bg-teal-500/10 transition cursor-pointer"
+                            title="Edit issue"
                           >
-                            <SendHorizonal className="w-3.5 h-3.5" />
-                            <span>{dispatchingId === art.id ? 'Sending…' : 'Send to Subs'}</span>
+                            <Edit3 className="w-4 h-4" />
                           </button>
-                        )}
-                        <button
-                          onClick={() => handleOpenPublish(art)}
-                          className="p-1.5 rounded text-teal-600 hover:bg-teal-500/10 transition cursor-pointer"
-                          title="Edit issue"
-                        >
-                          <Edit3 className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(art.id)}
-                          className="p-1.5 rounded text-red-500 hover:bg-red-500/10 transition cursor-pointer"
-                          title="Delete issue"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </>
-                    )}
-                    <button
-                      onClick={() => setSelectedArticle(art)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-rose-600 text-white hover:bg-rose-700 transition cursor-pointer"
-                    >
-                      <span>Read Issue</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                          <button
+                            onClick={() => handleDelete(art.id)}
+                            className="p-1.5 rounded text-red-500 hover:bg-red-500/10 transition cursor-pointer"
+                            title="Delete issue"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </>
+                      )}
+                      <button
+                        onClick={() => setSelectedArticle(art)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-rose-600 text-white hover:bg-rose-700 transition cursor-pointer"
+                      >
+                        <span>Read Issue</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              ))}
+            </div>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-4 font-mono text-xs">
+                <button
+                  onClick={() => setCurrentPage(1)}
+                  disabled={currentPage === 1}
+                  className="px-3 py-1.5 rounded border border-inherit disabled:opacity-40 hover:bg-slate-500/10 cursor-pointer"
+                >
+                  First
+                </button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => setCurrentPage(p)}
+                    className={`px-3 py-1.5 rounded border font-bold transition cursor-pointer ${
+                      currentPage === p
+                        ? 'bg-rose-600 text-white border-rose-600'
+                        : 'border-inherit hover:bg-slate-500/10'
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+                <button
+                  onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                  disabled={currentPage === totalPages}
+                  className="px-3 py-1.5 rounded border border-inherit disabled:opacity-40 hover:bg-slate-500/10 cursor-pointer"
+                >
+                  Next
+                </button>
+                <button
+                  onClick={() => setCurrentPage(totalPages)}
+                  disabled={currentPage === totalPages}
+                  className="px-3 py-1.5 rounded border border-inherit disabled:opacity-40 hover:bg-slate-500/10 cursor-pointer"
+                >
+                  Last
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>
 
-      {/* Article Reader Modal */}
-      {selectedArticle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-          <div className={`w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 sm:p-10 rounded-2xl border space-y-6 shadow-2xl ${
-            isDark ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-300 text-slate-900'
-          }`}>
-            <div className="flex items-center justify-between pb-4 border-b border-inherit">
-              <span className="font-mono text-xs font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
-                Issue #{selectedArticle.issueNumber} · {selectedArticle.category}
-              </span>
-              <button
-                onClick={() => setSelectedArticle(null)}
-                className={`px-3 py-1 rounded-lg text-xs font-mono border cursor-pointer ${
-                  isDark ? 'border-slate-700 bg-slate-800 text-white hover:bg-slate-700' : 'border-slate-300 bg-slate-100 text-slate-900 hover:bg-slate-200'
-                }`}
-              >
-                Close ✕
-              </button>
-            </div>
+      {/* Full-Page Article Reader View */}
+      {selectedArticle ? (
+        <div className={`p-6 sm:p-12 rounded-3xl border space-y-8 ${card}`}>
+          <div className="flex items-center justify-between border-b pb-4 border-inherit">
+            <button
+              onClick={() => { setSelectedArticle(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono font-bold border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
+            >
+              ← Back to Journal Archive
+            </button>
+            <span className="font-mono text-xs font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
+              Issue #{selectedArticle.issueNumber} · {selectedArticle.category}
+            </span>
+          </div>
 
-            <div className="space-y-3">
-              <h2 className="font-serif text-2xl sm:text-3xl font-extrabold leading-tight">
-                {selectedArticle.title}
-              </h2>
-              <div className={`flex items-center gap-3 text-xs font-mono ${faint}`}>
-                <span>Published {selectedArticle.publishedDate}</span>
-                <span>·</span>
-                <span>{selectedArticle.readTime}</span>
-              </div>
-            </div>
-
-            {selectedArticle.imageUrl && (
-              <div className="w-full h-64 sm:h-80 overflow-hidden rounded-xl border border-inherit bg-slate-100 dark:bg-slate-800">
-                <img src={selectedArticle.imageUrl} alt={selectedArticle.title} className="w-full h-full object-cover" />
-              </div>
-            )}
-
-            <div className="article-body space-y-4 pt-2">
-              {renderRichContent(selectedArticle.content)}
-            </div>
-
-            <div className="pt-6 border-t border-inherit flex items-center justify-between">
-              <span className={`text-xs font-mono ${faint}`}>Written by Asfaw Gedamu</span>
-              <button
-                onClick={() => setSelectedArticle(null)}
-                className="px-4 py-2 rounded-lg bg-rose-600 text-white font-mono text-xs font-semibold hover:bg-rose-700 transition cursor-pointer"
-              >
-                Finished Reading
-              </button>
+          <div className="space-y-4">
+            <h1 className="font-serif text-3xl sm:text-4xl font-extrabold leading-tight">
+              {selectedArticle.title}
+            </h1>
+            <div className={`flex items-center gap-3 text-xs font-mono ${faint}`}>
+              <span>Published {selectedArticle.publishedDate}</span>
+              <span>·</span>
+              <span>{selectedArticle.readTime}</span>
             </div>
           </div>
+
+          {selectedArticle.imageUrl && (
+            <div className="w-full h-80 sm:h-96 overflow-hidden rounded-2xl border border-inherit bg-slate-100 dark:bg-slate-800 shadow-md">
+              <img src={selectedArticle.imageUrl} alt={selectedArticle.title} className="w-full h-full object-cover" />
+            </div>
+          )}
+
+          <div className="article-body space-y-6 pt-4 text-base sm:text-lg leading-relaxed">
+            {renderRichContent(selectedArticle.content)}
+          </div>
+
+          <div className="pt-8 border-t border-inherit flex items-center justify-between">
+            <span className={`text-xs font-mono ${faint}`}>Written by Asfaw Gedamu</span>
+            <button
+              onClick={() => { setSelectedArticle(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              className="px-5 py-2.5 rounded-xl bg-rose-600 text-white font-mono text-xs font-bold hover:bg-rose-700 transition cursor-pointer shadow-md"
+            >
+              ← Back to Journal Archive
+            </button>
+          </div>
         </div>
-      )}
+      ) : null}
 
       {/* Admin Publish / Edit Modal */}
       {showPublishModal && (
