@@ -137,12 +137,18 @@ export async function subscribeEmail(email: string): Promise<void> {
   if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
     throw new Error('Please enter a valid email address.');
   }
-  const user = await ensureVisitor();
+  let authorUid = 'visitor';
+  try {
+    const user = await ensureVisitor();
+    authorUid = user.uid;
+  } catch {
+    // fallback if auth isn't enabled
+  }
   await confirmed(addDoc(collection(db, 'subscribers'), {
     email: cleanEmail,
     active: true,
     createdAt: serverTimestamp(),
-    authorUid: user.uid,
+    authorUid,
   }));
 }
 

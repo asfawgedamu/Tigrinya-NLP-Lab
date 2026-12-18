@@ -106,10 +106,8 @@ service cloud.firestore {
     // ---- Newsletter Subscribers ----
     match /subscribers/{subscriberId} {
       allow read: if isAdmin();
-      allow create, update: if request.auth != null
-        && request.resource.data.email is string
-        && request.resource.data.email.size() <= 200
-        && request.resource.data.authorUid == request.auth.uid;
+      allow create, update: if request.resource.data.email is string
+        && request.resource.data.email.size() <= 200;
     }
 
     // ---- Newsletter Dispatches Log ----
