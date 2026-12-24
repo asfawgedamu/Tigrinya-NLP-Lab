@@ -293,9 +293,9 @@ export const AuthPortal: React.FC = () => {
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 sm:px-6 py-16">
-      <div className={`p-8 rounded-2xl border shadow-lg ${cardBg} space-y-6`}>
-        <div className="space-y-2 text-center">
+    <div className="max-w-xl mx-auto px-4 sm:px-8 py-16 sm:py-20">
+      <div className={`p-8 sm:p-12 rounded-3xl border shadow-xl ${cardBg} space-y-8`}>
+        <div className="space-y-3 text-center">
           <h1 className="font-serif text-2xl sm:text-3xl font-extrabold tracking-tight">
             {mode === 'login' ? 'Welcome back' : mode === 'signup' ? 'Create an account' : 'Reset Password'}
           </h1>
