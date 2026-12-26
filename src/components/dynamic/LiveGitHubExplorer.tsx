@@ -3,7 +3,7 @@ import { GitBranch, Star, GitFork, ExternalLink, Search, RefreshCw, Copy, Check,
 import { useTheme } from '../../context/ThemeContext';
 
 interface GitHubRepo {
-  id: number;
+  id: number | string;
   name: string;
   description: string | null;
   html_url: string;
@@ -13,6 +13,7 @@ interface GitHubRepo {
   fork: boolean;
   updated_at: string;
   topics?: string[];
+  subRepos?: GitHubRepo[];
 }
 
 const FALLBACK_REPOS: GitHubRepo[] = [
@@ -26,7 +27,21 @@ const FALLBACK_REPOS: GitHubRepo[] = [
     forks_count: 4,
     fork: false,
     updated_at: '2026-10-24T12:00:00Z',
-    topics: ['nlp', 'deep-learning', 'pytorch', 'tigrinya', 'geez-script', 'low-resource-languages']
+    topics: ['nlp', 'deep-learning', 'pytorch', 'tigrinya', 'geez-script', 'low-resource-languages'],
+    subRepos: [
+      {
+        id: 101,
+        name: 'Tigrinya-NLP-Lab',
+        description: 'Natural language processing lab and benchmark resources for Tigrinya.',
+        html_url: 'https://github.com/asfawgedamu/Tigrinya-NLP-Lab',
+        language: 'TypeScript',
+        stargazers_count: 5,
+        forks_count: 1,
+        fork: false,
+        updated_at: '2026-10-25T10:00:00Z',
+        topics: ['nlp', 'tigrinya', 'lab']
+      }
+    ]
   },
   {
     id: 2,
@@ -41,7 +56,7 @@ const FALLBACK_REPOS: GitHubRepo[] = [
     topics: ['fastapi', 'clean-architecture', 'pydantic-v2', 'jwt-auth', 'backend-engineering']
   },
   {
-    id: '3' as unknown as number,
+    id: 3,
     name: 'database',
     description: 'Enterprise database administration, monitoring, and performance tuning SQL scripts for Oracle 19c and PostgreSQL 15+ in telecom environments.',
     html_url: 'https://github.com/asfawgedamu/database',
@@ -56,13 +71,27 @@ const FALLBACK_REPOS: GitHubRepo[] = [
     id: 4,
     name: 'asfawgedamu.github.io',
     description: 'Personal technical portfolio and research publications showcase for Asfaw Gedamu.',
-    html_url: 'https://github.com/asfawgedamu/asfawgedamu.github.io',
+    html_url: 'https://asfawgedamu.github.io/',
     language: 'HTML',
     stargazers_count: 3,
     forks_count: 0,
     fork: false,
     updated_at: '2026-10-28T16:00:00Z',
-    topics: ['portfolio', 'github-pages', 'minimalist', 'typography']
+    topics: ['portfolio', 'github-pages', 'minimalist', 'typography'],
+    subRepos: [
+      {
+        id: 401,
+        name: 'profile',
+        description: 'Personal GitHub profile showcasing my work in machine learning, Tigrinya NLP, backend engineering, and technology-enabled capability development.',
+        html_url: 'https://github.com/asfawgedamu/profile',
+        language: 'Markdown',
+        stargazers_count: 2,
+        forks_count: 0,
+        fork: false,
+        updated_at: '2026-10-26T12:00:00Z',
+        topics: ['github-profile', 'readme']
+      }
+    ]
   }
 ];
 
@@ -83,7 +112,26 @@ export const LiveGitHubExplorer: React.FC = () => {
       if (res.ok) {
         const data: GitHubRepo[] = await res.json();
         if (Array.isArray(data) && data.length > 0) {
-          setRepos(data);
+          const subLab = data.find(r => r.name.toLowerCase() === 'tigrinya-nlp-lab');
+          const subProfile = data.find(r => r.name.toLowerCase() === 'profile');
+
+          const cleaned = data.filter(r => r.name.toLowerCase() !== 'tigrinya-nlp-lab' && r.name.toLowerCase() !== 'profile');
+
+          const structured = cleaned.map(repo => {
+            if (repo.name.toLowerCase() === 'tigrinya-dialect-identification') {
+              return { ...repo, subRepos: subLab ? [subLab] : FALLBACK_REPOS[0].subRepos };
+            }
+            if (repo.name.toLowerCase() === 'asfawgedamu.github.io') {
+              return { 
+                ...repo, 
+                html_url: 'https://asfawgedamu.github.io/', 
+                subRepos: subProfile ? [subProfile] : FALLBACK_REPOS[3].subRepos 
+              };
+            }
+            return repo;
+          });
+
+          setRepos(structured);
           setOffline(false);
         }
       } else {
@@ -110,12 +158,13 @@ export const LiveGitHubExplorer: React.FC = () => {
     return (
       repo.name.toLowerCase().includes(q) ||
       (repo.description && repo.description.toLowerCase().includes(q)) ||
-      (repo.topics && repo.topics.some(t => t.toLowerCase().includes(q)))
+      (repo.topics && repo.topics.some(t => t.toLowerCase().includes(q))) ||
+      (repo.subRepos && repo.subRepos.some(sub => sub.name.toLowerCase().includes(q) || (sub.description && sub.description.toLowerCase().includes(q))))
     );
   });
 
   const handleCopyClone = (repo: GitHubRepo) => {
-    navigator.clipboard.writeText(`git clone ${repo.html_url}.git`);
+    navigator.clipboard.writeText(`git clone ${repo.html_url.startsWith('http') && !repo.html_url.includes('github.io') ? repo.html_url : 'https://github.com/asfawgedamu/' + repo.name}.git`);
     setCopiedCloneId(String(repo.id));
     setTimeout(() => setCopiedCloneId(null), 2000);
   };
@@ -135,7 +184,7 @@ export const LiveGitHubExplorer: React.FC = () => {
               <GitBranch className="w-4 h-4" />
               <span>GitHub</span>
               <span className="text-slate-400">·</span>
-              <span>@asfawgedamu ({repos.filter((r) => !r.fork).length} repositories{offline ? ', featured only' : ''})</span>
+              <span>@asfawgedamu ({repos.filter((r) => !r.fork).length} main repositories)</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
               GitHub Repositories
@@ -281,6 +330,39 @@ export const LiveGitHubExplorer: React.FC = () => {
                       >
                         #{topic}
                       </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* Sub-Repositories & Sub-Parts */}
+                {repo.subRepos && repo.subRepos.length > 0 && (
+                  <div className={`mt-4 pt-4 border-t space-y-3 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
+                    <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-rose-500">
+                      Sub-Repositories &amp; Sub-Parts ({repo.subRepos.length})
+                    </div>
+                    {repo.subRepos.map(sub => (
+                      <div key={sub.id} className={`p-3 rounded-xl border text-xs space-y-2 ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Code2 className={`w-3.5 h-3.5 ${isDark ? 'text-teal-400' : 'text-[#0A66C2]'}`} />
+                            <a
+                              href={sub.html_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`font-bold hover:underline flex items-center gap-1 ${isDark ? 'text-white' : 'text-slate-900'}`}
+                            >
+                              <span>{sub.name}</span>
+                              <ExternalLink className="w-3 h-3 text-slate-400" />
+                            </a>
+                          </div>
+                          {sub.language && (
+                            <span className="font-mono text-[10px] opacity-75">{sub.language}</span>
+                          )}
+                        </div>
+                        <p className={`line-clamp-2 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                          {sub.description || 'No description provided.'}
+                        </p>
+                      </div>
                     ))}
                   </div>
                 )}
