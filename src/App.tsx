@@ -16,6 +16,24 @@ export default function App() {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState<boolean>(false);
   const { isDark } = useTheme();
 
+  // Prefetch lazy components on idle to eliminate navigation lag
+  useEffect(() => {
+    const prefetch = () => {
+      import('./components/ProjectsPage');
+      import('./components/dynamic/InteractiveResume');
+      import('./components/dynamic/LiveGitHubExplorer');
+      import('./components/dynamic/InteractiveContact');
+      import('./components/dynamic/NewsletterPortal');
+      import('./components/dynamic/AuthPortal');
+    };
+    if ('requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(prefetch, { timeout: 1200 });
+    } else {
+      const t = setTimeout(prefetch, 800);
+      return () => clearTimeout(t);
+    }
+  }, []);
+
   // Global keyboard shortcut for Cmd+K / Ctrl+K
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -70,7 +88,7 @@ export default function App() {
 
       {/* Main Content Router */}
       <main className="flex-1">
-        <Suspense fallback={<div className="p-10 text-center font-mono text-xs opacity-70">Loading…</div>}>
+        <Suspense fallback={<div className="p-12 text-center font-mono text-xs opacity-70">Loading view…</div>}>
         {activeTab === 'home' && (
           <OverviewHero onNavigate={handleNavigate} />
         )}

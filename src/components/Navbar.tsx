@@ -25,6 +25,15 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
     { id: 'auth', label: 'Login' }
   ];
 
+  const prefetchTab = (tab: ActiveTab) => {
+    if (tab === 'projects') import('./ProjectsPage');
+    else if (tab === 'resume') import('./dynamic/InteractiveResume');
+    else if (tab === 'code') import('./dynamic/LiveGitHubExplorer');
+    else if (tab === 'blog') import('./dynamic/NewsletterPortal');
+    else if (tab === 'contact') import('./dynamic/InteractiveContact');
+    else if (tab === 'auth') import('./dynamic/AuthPortal');
+  };
+
   const handleSelectTab = (tab: ActiveTab) => {
     setActiveTab(tab);
     setMobileMenuOpen(false);
@@ -48,6 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
                 <button
                   key={item.id}
                   onClick={() => handleSelectTab(item.id)}
+                  onMouseEnter={() => prefetchTab(item.id)}
                   className={`transition-colors duration-200 cursor-pointer pb-1 text-base font-medium ${
                     isActive
                       ? isDark 
@@ -103,6 +113,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
           <div className="flex items-center gap-2 md:hidden">
             <button
               onClick={() => handleSelectTab('auth')}
+              onMouseEnter={() => prefetchTab('auth')}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold border transition ${
                 activeTab === 'auth' ? 'bg-teal-600 text-white' : 'bg-rose-600 text-white'
               }`}
@@ -145,6 +156,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
               <button
                 key={item.id}
                 onClick={() => handleSelectTab(item.id)}
+                onMouseEnter={() => prefetchTab(item.id)}
                 className={`w-full text-left py-2.5 px-3 rounded-[6px] text-base transition-colors flex items-center justify-between ${
                   isActive
                     ? 'font-medium text-rose-400 ' + (isDark ? 'bg-slate-900/80' : 'bg-[#E1E6E0]')
