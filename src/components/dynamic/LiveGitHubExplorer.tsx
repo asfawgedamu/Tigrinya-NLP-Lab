@@ -92,6 +92,18 @@ const FALLBACK_REPOS: GitHubRepo[] = [
         topics: ['github-profile', 'readme']
       }
     ]
+  },
+  {
+    id: 5,
+    name: 'machinelearning',
+    description: 'Machine learning projects, experiments, and practical implementations exploring predictive modeling, deep learning, and AI applications.',
+    html_url: 'https://github.com/asfawgedamu/machinelearning',
+    language: 'Jupyter Notebook',
+    stargazers_count: 8,
+    forks_count: 2,
+    fork: false,
+    updated_at: '2026-10-20T11:00:00Z',
+    topics: ['machine-learning', 'python', 'scikit-learn']
   }
 ];
 
@@ -112,26 +124,7 @@ export const LiveGitHubExplorer: React.FC = () => {
       if (res.ok) {
         const data: GitHubRepo[] = await res.json();
         if (Array.isArray(data) && data.length > 0) {
-          const subLab = data.find(r => r.name.toLowerCase() === 'tigrinya-nlp-lab');
-          const subProfile = data.find(r => r.name.toLowerCase() === 'profile');
-
-          const cleaned = data.filter(r => r.name.toLowerCase() !== 'tigrinya-nlp-lab' && r.name.toLowerCase() !== 'profile');
-
-          const structured = cleaned.map(repo => {
-            if (repo.name.toLowerCase() === 'tigrinya-dialect-identification') {
-              return { ...repo, subRepos: subLab ? [subLab] : FALLBACK_REPOS[0].subRepos };
-            }
-            if (repo.name.toLowerCase() === 'asfawgedamu.github.io') {
-              return { 
-                ...repo, 
-                html_url: 'https://asfawgedamu.github.io/', 
-                subRepos: subProfile ? [subProfile] : FALLBACK_REPOS[3].subRepos 
-              };
-            }
-            return repo;
-          });
-
-          setRepos(structured);
+          setRepos(data);
           setOffline(false);
         }
       } else {
@@ -148,9 +141,54 @@ export const LiveGitHubExplorer: React.FC = () => {
     fetchRepos();
   }, []);
 
-  const languages = ['All', ...Array.from(new Set(repos.map((r) => r.language).filter(Boolean)))];
+  // Categorize & order into Left (asfawgedamu.github.io, Tigrinya-Dialect-Identification) and Right (machinelearning, api-design-fundamentals, database)
+  const getCategorizedRepos = (allRepos: GitHubRepo[]) => {
+    const subLab = allRepos.find(r => r.name.toLowerCase() === 'tigrinya-nlp-lab');
+    const subProfile = allRepos.find(r => r.name.toLowerCase() === 'profile');
 
-  const filteredRepos = repos.filter((repo) => {
+    const processed = allRepos.map(repo => {
+      const lower = repo.name.toLowerCase();
+      if (lower === 'tigrinya-dialect-identification') {
+        return { ...repo, subRepos: subLab ? [subLab] : (repo.subRepos || FALLBACK_REPOS[0].subRepos) };
+      }
+      if (lower === 'asfawgedamu.github.io') {
+        return { ...repo, html_url: 'https://asfawgedamu.github.io/', subRepos: subProfile ? [subProfile] : (repo.subRepos || FALLBACK_REPOS[3].subRepos) };
+      }
+      return repo;
+    }).filter(r => r.name.toLowerCase() !== 'tigrinya-nlp-lab' && r.name.toLowerCase() !== 'profile');
+
+    // SWAPPED: Left gets portfolio & dialect, Right gets ML, API, Database
+    const leftKeys = ['asfawgedamu.github.io', 'tigrinya-dialect-identification'];
+    const rightKeys = ['machinelearning', 'api-design-fundamentals', 'database', 'database-management-systems'];
+
+    const left: GitHubRepo[] = [];
+    const right: GitHubRepo[] = [];
+
+    leftKeys.forEach(key => {
+      const found = processed.find(r => r.name.toLowerCase() === key || r.name.toLowerCase().includes(key));
+      if (found && !left.some(l => l.id === found.id)) left.push(found);
+    });
+
+    rightKeys.forEach(key => {
+      const found = processed.find(r => r.name.toLowerCase() === key || r.name.toLowerCase().includes(key));
+      if (found && !right.some(r => r.id === found.id)) right.push(found);
+    });
+
+    processed.forEach(r => {
+      const lower = r.name.toLowerCase();
+      const isLeft = leftKeys.some(k => lower.includes(k));
+      const isRight = rightKeys.some(k => lower.includes(k));
+      if (!isLeft && !isRight) {
+        right.push(r);
+      }
+    });
+
+    return { left, right };
+  };
+
+  const { left: rawLeft, right: rawRight } = getCategorizedRepos(repos);
+
+  const filterItem = (repo: GitHubRepo) => {
     if (!includeForks && repo.fork) return false;
     if (selectedLanguage !== 'All' && repo.language !== selectedLanguage) return false;
     if (!searchQuery) return true;
@@ -161,12 +199,143 @@ export const LiveGitHubExplorer: React.FC = () => {
       (repo.topics && repo.topics.some(t => t.toLowerCase().includes(q))) ||
       (repo.subRepos && repo.subRepos.some(sub => sub.name.toLowerCase().includes(q) || (sub.description && sub.description.toLowerCase().includes(q))))
     );
-  });
+  };
+
+  const leftRepos = rawLeft.filter(filterItem);
+  const rightRepos = rawRight.filter(filterItem);
+
+  const languages = ['All', ...Array.from(new Set(repos.map((r) => r.language).filter(Boolean)))];
 
   const handleCopyClone = (repo: GitHubRepo) => {
-    navigator.clipboard.writeText(`git clone ${repo.html_url.startsWith('http') && !repo.html_url.includes('github.io') ? repo.html_url : 'https://github.com/asfawgedamu/' + repo.name}.git`);
+    const cloneUrl = repo.html_url.startsWith('http') && !repo.html_url.includes('github.io') 
+      ? `${repo.html_url}.git` 
+      : `https://github.com/asfawgedamu/${repo.name}.git`;
+    navigator.clipboard.writeText(`git clone ${cloneUrl}`);
     setCopiedCloneId(String(repo.id));
     setTimeout(() => setCopiedCloneId(null), 2000);
+  };
+
+  const renderRepoCard = (repo: GitHubRepo) => {
+    const isCopied = copiedCloneId === String(repo.id);
+    return (
+      <div
+        key={repo.id}
+        className={`p-5 rounded-2xl border transition flex flex-col justify-between space-y-4 ${
+          isDark 
+            ? 'bg-slate-900/70 border-slate-800 hover:border-slate-700' 
+            : 'bg-white border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md'
+        }`}
+      >
+        <div>
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Code2 className={`w-4 h-4 flex-shrink-0 ${isDark ? 'text-rose-400' : 'text-[#0A66C2]'}`} />
+              <a
+                href={repo.html_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`text-base font-bold transition flex items-center gap-1.5 group ${
+                  isDark ? 'text-white hover:text-rose-300' : 'text-slate-900 hover:text-[#0A66C2]'
+                }`}
+              >
+                <span>{repo.name}</span>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-rose-400 transition" />
+              </a>
+            </div>
+            {repo.fork && (
+              <span className="text-[10px] font-mono text-slate-400">fork</span>
+            )}
+          </div>
+
+          <p className={`text-xs mt-2 line-clamp-3 leading-relaxed ${
+            isDark ? 'text-slate-300' : 'text-slate-600'
+          }`}>
+            {repo.description || 'No description provided.'}
+          </p>
+
+          {repo.topics && repo.topics.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 mt-3">
+              {repo.topics.slice(0, 4).map((topic) => (
+                <span
+                  key={topic}
+                  className={`text-[11px] font-mono transition ${
+                    isDark ? 'text-slate-400 hover:text-rose-300' : 'text-slate-500 hover:text-[#0A66C2]'
+                  }`}
+                >
+                  #{topic}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Sub-Repositories & Sub-Parts */}
+          {repo.subRepos && repo.subRepos.length > 0 && (
+            <div className={`mt-4 pt-4 border-t space-y-3 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
+              <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-rose-500">
+                SUB-REPOSITORIES &amp; SUB-PARTS ({repo.subRepos.length})
+              </div>
+              {repo.subRepos.map(sub => (
+                <div key={sub.id} className={`p-3 rounded-xl border text-xs space-y-2 ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Code2 className={`w-3.5 h-3.5 ${isDark ? 'text-teal-400' : 'text-[#0A66C2]'}`} />
+                      <a
+                        href={sub.html_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`font-bold hover:underline flex items-center gap-1 ${isDark ? 'text-white' : 'text-slate-900'}`}
+                      >
+                        <span>{sub.name}</span>
+                        <ExternalLink className="w-3 h-3 text-slate-400" />
+                      </a>
+                    </div>
+                    {sub.language && (
+                      <span className="font-mono text-[10px] opacity-75">{sub.language}</span>
+                    )}
+                  </div>
+                  <p className={`line-clamp-2 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                    {sub.description || 'No description provided.'}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Repo Metadata & Clone Bar */}
+        <div className={`pt-3 border-t flex items-center justify-between text-xs font-mono ${
+          isDark ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-500'
+        }`}>
+          <div className="flex items-center gap-3">
+            {repo.language && (
+              <span className="flex items-center gap-1.5">
+                <span className={`w-2 h-2 rounded-full ${isDark ? 'bg-rose-400' : 'bg-[#0A66C2]'}`} />
+                <span>{repo.language}</span>
+              </span>
+            )}
+            <span className="flex items-center gap-1 text-rose-500">
+              <Star className="w-3.5 h-3.5" />
+              <span>{repo.stargazers_count}</span>
+            </span>
+            <span className="flex items-center gap-1 text-slate-400">
+              <GitFork className="w-3.5 h-3.5" />
+              <span>{repo.forks_count}</span>
+            </span>
+          </div>
+
+          <button
+            onClick={() => handleCopyClone(repo)}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] transition cursor-pointer border ${
+              isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+            }`}
+            title="Copy git clone command"
+          >
+            {isCopied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+            <span>{isCopied ? 'Copied' : 'Clone'}</span>
+          </button>
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -279,130 +448,17 @@ export const LiveGitHubExplorer: React.FC = () => {
         </div>
       </div>
 
-      {/* Repositories Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filteredRepos.map((repo) => {
-          const isCopied = copiedCloneId === String(repo.id);
-          return (
-            <div
-              key={repo.id}
-              className={`p-5 rounded-2xl border transition flex flex-col justify-between space-y-4 ${
-                isDark 
-                  ? 'bg-slate-900/70 border-slate-800 hover:border-slate-700' 
-                  : 'bg-white border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md'
-              }`}
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Code2 className={`w-4 h-4 flex-shrink-0 ${isDark ? 'text-rose-400' : 'text-[#0A66C2]'}`} />
-                    <a
-                      href={repo.html_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`text-base font-bold transition flex items-center gap-1.5 group ${
-                        isDark ? 'text-white hover:text-rose-300' : 'text-slate-900 hover:text-[#0A66C2]'
-                      }`}
-                    >
-                      <span>{repo.name}</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-rose-400 transition" />
-                    </a>
-                  </div>
-                  {repo.fork && (
-                    <span className="text-[10px] font-mono text-slate-400">fork</span>
-                  )}
-                </div>
+      {/* Repositories 2-Column Split Layout (Swapped) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+        {/* Left Column: asfawgedamu.github.io, Tigrinya-Dialect-Identification */}
+        <div className="space-y-4">
+          {leftRepos.map(repo => renderRepoCard(repo))}
+        </div>
 
-                <p className={`text-xs mt-2 line-clamp-3 leading-relaxed ${
-                  isDark ? 'text-slate-300' : 'text-slate-600'
-                }`}>
-                  {repo.description || 'No description provided.'}
-                </p>
-
-                {repo.topics && repo.topics.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mt-3">
-                    {repo.topics.slice(0, 4).map((topic) => (
-                      <span
-                        key={topic}
-                        className={`text-[11px] font-mono transition ${
-                          isDark ? 'text-slate-400 hover:text-rose-300' : 'text-slate-500 hover:text-[#0A66C2]'
-                        }`}
-                      >
-                        #{topic}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {/* Sub-Repositories & Sub-Parts */}
-                {repo.subRepos && repo.subRepos.length > 0 && (
-                  <div className={`mt-4 pt-4 border-t space-y-3 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
-                    <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-rose-500">
-                      Sub-Repositories &amp; Sub-Parts ({repo.subRepos.length})
-                    </div>
-                    {repo.subRepos.map(sub => (
-                      <div key={sub.id} className={`p-3 rounded-xl border text-xs space-y-2 ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <Code2 className={`w-3.5 h-3.5 ${isDark ? 'text-teal-400' : 'text-[#0A66C2]'}`} />
-                            <a
-                              href={sub.html_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`font-bold hover:underline flex items-center gap-1 ${isDark ? 'text-white' : 'text-slate-900'}`}
-                            >
-                              <span>{sub.name}</span>
-                              <ExternalLink className="w-3 h-3 text-slate-400" />
-                            </a>
-                          </div>
-                          {sub.language && (
-                            <span className="font-mono text-[10px] opacity-75">{sub.language}</span>
-                          )}
-                        </div>
-                        <p className={`line-clamp-2 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                          {sub.description || 'No description provided.'}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Repo Metadata & Clone Bar */}
-              <div className={`pt-3 border-t flex items-center justify-between text-xs font-mono ${
-                isDark ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-500'
-              }`}>
-                <div className="flex items-center gap-3">
-                  {repo.language && (
-                    <span className="flex items-center gap-1.5">
-                      <span className={`w-2 h-2 rounded-full ${isDark ? 'bg-rose-400' : 'bg-[#0A66C2]'}`} />
-                      <span>{repo.language}</span>
-                    </span>
-                  )}
-                  <span className="flex items-center gap-1 text-rose-500">
-                    <Star className="w-3.5 h-3.5" />
-                    <span>{repo.stargazers_count}</span>
-                  </span>
-                  <span className="flex items-center gap-1 text-slate-400">
-                    <GitFork className="w-3.5 h-3.5" />
-                    <span>{repo.forks_count}</span>
-                  </span>
-                </div>
-
-                <button
-                  onClick={() => handleCopyClone(repo)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] transition cursor-pointer border ${
-                    isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                  }`}
-                  title="Copy git clone command"
-                >
-                  {isCopied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-                  <span>{isCopied ? 'Copied' : 'Clone'}</span>
-                </button>
-              </div>
-            </div>
-          );
-        })}
+        {/* Right Column: machinelearning, api-design-fundamentals, database */}
+        <div className="space-y-4">
+          {rightRepos.map(repo => renderRepoCard(repo))}
+        </div>
       </div>
 
     </div>
