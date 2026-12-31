@@ -10,6 +10,7 @@ import { useAdmin } from '../context/AdminContext';
 import { CommentsPanel } from './CommentsPanel';
 import { ModerationPanel } from './ModerationPanel';
 import { useTdiModel, loadTdiModel, classifyText, explainText } from '../lib/tdiModel';
+import { loadLanguageGate, checkLanguageGate } from '../lib/languageGate';
 import {
   BarChart,
   Bar,
@@ -58,10 +59,14 @@ export interface InferenceResult {
   explanation: string;
   charCount: number;
   geezCharCount: number;
+  /** Explicit Stage 1 gate outcome for UI and CSV export. */
+  status?: 'CLASSIFIED' | 'REFUSED_NON_TIGRINYA';
   /** Set when the input was refused instead of classified. */
   rejectionReason?: 'non-geez' | 'amharic';
   /** Amharic stop words that triggered the refusal. */
   amharicMatches?: string[];
+  /** Non-Tigrinya probability reported by the Stage 1 Language Gate (0..1). */
+  oodProbability?: number;
 }
 
 // Rules and lexical/morphological patterns derived from Asfaw's paper
@@ -156,7 +161,7 @@ function runInference(text: string, id: string = 'single-1'): InferenceResult {
   const geezCharCount = (trimmed.match(GEEZ_REGEX) || []).length;
   const base = { id, text: trimmed, charCount: trimmed.length, geezCharCount };
   const refused = (rejectionReason: 'non-geez' | 'amharic', varietyLabel: string, explanation: string, features: string[], tokens: string[] = [], extra = {}): InferenceResult => ({
-    ...base, predictedVariety: 'Variety Z', varietyLabel, confidence: 0,
+    ...base, status: 'REFUSED_NON_TIGRINYA', predictedVariety: 'Variety Z', varietyLabel, confidence: 0,
     distribution: { varietyZ: 0, varietyL: 0, varietyD: 0 }, keyFeatures: features, diagnosticTokens: tokens,
     explanation, rejectionReason, ...extra
   });
@@ -168,16 +173,39 @@ function runInference(text: string, id: string = 'single-1'): InferenceResult {
       'Classification Refused: ' + (pred.reason || 'no usable text') + '.', ['Provide a Tigrinya sentence in Ge’ez script.']);
   }
   if (!pred.ok) {
-    return refused('non-geez', 'Classification Rejected: Non-Ge’ez / Latin Input',
+    return refused(
+      'non-geez',
+      'Classification Rejected: Non-Ge’ez / Latin Input',
       'Classification Refused: the text is empty or not mostly Ge’ez script. Please provide Tigrinya text in Ge’ez script.',
-      ['Input text must be in Ethiopic Ge’ez script to classify Tigrinya dialects.']);
+      ['Input text must be in Ethiopic Ge’ez script to classify Tigrinya dialects.']
+    );
   }
 
+  // Existing untouched whole-word/phrase Amharic stop-word guard
   const amharicMatches = detectAmharicStopWords(trimmed);
   if (amharicMatches.length > 0) {
     return refused('amharic', 'Classification Rejected: Amharic Input Detected',
       'Classification Refused: this text looks like Amharic, not Tigrinya. Please input Tigrinya text.',
       ['Amharic function words found: ' + amharicMatches.slice(0, 6).join(', ')], amharicMatches.slice(0, 6), { amharicMatches });
+  }
+
+  // Additive Stage 1 Language Gate (char_wb 2-5 TF-IDF + logistic regression trained on data/amharic_ood_500.json)
+  const gateRes = checkLanguageGate(trimmed);
+  if (gateRes.refused) {
+    const pctOod = Math.round(gateRes.probNonTigrinya * 100);
+    return refused(
+      'amharic',
+      'REFUSED_NON_TIGRINYA — Amharic Input Detected',
+      `Classification Refused (REFUSED_NON_TIGRINYA): Input identified as Amharic / Non-Tigrinya (${pctOod}% confidence). Dialect classification applies exclusively to Tigrinya text.`,
+      [
+        `Stage 1 Language Gate flagged input as NON_TIGRINYA (AMHARIC) at ${pctOod}% probability.`,
+        gateRes.topMarkers.length > 0
+          ? `Key Amharic character n-grams (␣ = word boundary): ${gateRes.topMarkers.join('  ')}`
+          : 'Matched known short Amharic out-of-distribution phrase.'
+      ],
+      gateRes.topMarkers,
+      { oodProbability: gateRes.probNonTigrinya }
+    );
   }
 
   const variety = CODE_TO_VARIETY[pred.label as string];
@@ -193,6 +221,7 @@ function runInference(text: string, id: string = 'single-1'): InferenceResult {
   if (low) features.unshift('Low confidence: the three varieties are close. Short or mixed text often has few markers; treat this as a weak hint.');
   return {
     ...base,
+    status: 'CLASSIFIED',
     predictedVariety: variety,
     varietyLabel: VARIETY_INFO[variety].name,
     confidence: Number((pred.confidence as number).toFixed(3)),
@@ -230,9 +259,11 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
   const [isCopied, setIsCopied] = useState<boolean>(false);
   const [activeTabMode, setActiveTabMode] = useState<'single' | 'batch' | 'admin-moderation' | 'visitor-comments'>('single');
   const tdi = useTdiModel();
-  /** Run `fn` once the model is available (downloads it on first use). */
+  /** Run `fn` once the model and Stage 1 language gate are available (downloads lazily on first use). */
   const withModel = (fn: () => void) => {
-    loadTdiModel().then(fn).catch(() => { /* the status banner shows the error and a retry button */ });
+    Promise.all([loadTdiModel(), loadLanguageGate().catch(() => { /* fallback to existing guards */ })])
+      .then(fn)
+      .catch(() => { /* the status banner shows the error and a retry button */ });
   };
 
   const [validationWarning, setValidationWarning] = useState<string | null>(null);
@@ -365,8 +396,12 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
 
     setIsRunning(true);
     setExpertFeedback({ given: false, correctVariety: null, message: null });
-    loadTdiModel().then(() => {
-      setSingleResult(runInference(inputText, `inf-${Date.now()}`));
+    Promise.all([loadTdiModel(), loadLanguageGate().catch(() => {})]).then(() => {
+      const nextResult = runInference(inputText, `inf-${Date.now()}`);
+      setSingleResult(nextResult);
+      if (nextResult.status === 'REFUSED_NON_TIGRINYA' || nextResult.confidence === 0) {
+        setShowFeedbackForm(false);
+      }
       setShowResults(true);
       setResultsExpanded(true);
     }).catch(() => {}).finally(() => setIsRunning(false));
@@ -395,7 +430,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
         // Run batch mode
         setActiveTabMode('batch');
         setIsRunning(true);
-        loadTdiModel().then(() => {
+        Promise.all([loadTdiModel(), loadLanguageGate().catch(() => {})]).then(() => {
           const results = lines.map((line, idx) => {
             // Strip CSV quotes if needed
             let cleanLine = line;
@@ -423,17 +458,21 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
   // Export batch predictions to CSV
   const handleExportCSV = () => {
     if (batchResults.length === 0) return;
-    const headers = ['ID', 'Text', 'Predicted Variety', 'Confidence', 'P(Variety Z)', 'P(Variety L)', 'P(Variety D)', 'Key Tokens'];
-    const rows = batchResults.map(r => [
-      r.id,
-      `"${r.text.replace(/"/g, '""')}"`,
-      r.predictedVariety,
-      r.confidence,
-      r.distribution.varietyZ,
-      r.distribution.varietyL,
-      r.distribution.varietyD,
-      `"${r.diagnosticTokens.join(', ')}"`
-    ]);
+    const headers = ['ID', 'Text', 'Status', 'Predicted Variety', 'Confidence', 'P(Variety Z)', 'P(Variety L)', 'P(Variety D)', 'Key Tokens'];
+    const rows = batchResults.map(r => {
+      const isRefused = r.status === 'REFUSED_NON_TIGRINYA' || r.confidence === 0;
+      return [
+        r.id,
+        `"${r.text.replace(/"/g, '""')}"`,
+        isRefused ? 'REFUSED_NON_TIGRINYA' : 'CLASSIFIED',
+        isRefused ? 'REFUSED_NON_TIGRINYA' : r.predictedVariety,
+        isRefused ? '' : r.confidence,
+        isRefused ? '' : r.distribution.varietyZ,
+        isRefused ? '' : r.distribution.varietyL,
+        isRefused ? '' : r.distribution.varietyD,
+        `"${r.diagnosticTokens.join(', ')}"`
+      ];
+    });
     const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -830,11 +869,16 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
               {resultsExpanded && (
                 <div className="space-y-4 animate-fadeIn">
                   {/* Main Classification Result or Rejection Error */}
-                  {singleResult.confidence === 0 ? (
-                    <div className={`p-4 rounded-[6px] bg-red-500/15 border border-red-500/40 ${isDark ? 'text-red-300' : 'text-red-700'} space-y-2`}>
-                      <div className="font-mono text-xs font-bold uppercase flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 text-red-500" />
-                        <span>Classification Refused</span>
+                  {(singleResult.status === 'REFUSED_NON_TIGRINYA' || singleResult.confidence === 0) ? (
+                    <div className={`p-4 rounded-[6px] bg-red-500/15 border border-red-500/40 ${isDark ? 'text-red-300' : 'text-red-700'} space-y-3`}>
+                      <div className="font-mono text-xs font-bold uppercase flex items-center justify-between gap-2 flex-wrap">
+                        <span className="flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 text-red-500" />
+                          <span>REFUSED_NON_TIGRINYA</span>
+                        </span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-[3px] border border-red-500/40 bg-red-500/10">
+                          {singleResult.rejectionReason === 'amharic' ? 'Non-Tigrinya (Amharic)' : 'Non-Ge’ez / Empty'}
+                        </span>
                       </div>
                       <p className="font-serif text-sm">
                         {singleResult.explanation}
@@ -844,11 +888,30 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                           Amharic words detected: {singleResult.amharicMatches.slice(0, 8).join(' · ')}
                         </p>
                       )}
+                      {singleResult.rejectionReason === 'amharic' && !singleResult.amharicMatches && singleResult.diagnosticTokens.length > 0 && (
+                        <p className="text-[11px] font-mono">
+                          Amharic n-gram markers (␣ = word boundary): {singleResult.diagnosticTokens.slice(0, 6).join(' · ')}
+                        </p>
+                      )}
                       <p className="text-[11px] font-mono opacity-80">
                         {singleResult.rejectionReason === 'amharic'
-                          ? 'Amharic text cannot be classified into Tigrinya dialects. Please input Tigrinya text.'
-                          : 'Non-Tigrinya input (English/Latin or non-Ge’ez text) cannot be classified into Tigrinya dialects. Please provide valid Tigrinya Ge\u0027ez text.'}
+                          ? 'Amharic text cannot be classified into Tigrinya dialects. Variety Z/L/D scores are hidden.'
+                          : 'Non-Tigrinya input (English/Latin or non-Ge’ez text) cannot be classified into Tigrinya dialects. Variety Z/L/D scores are hidden.'}
                       </p>
+                      <div className="pt-2 border-t border-red-500/25 flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-mono opacity-75">
+                          Misclassification reporting is disabled for refused non-Tigrinya inputs.
+                        </span>
+                        <button
+                          type="button"
+                          disabled
+                          aria-disabled="true"
+                          title="Disabled for REFUSED_NON_TIGRINYA results"
+                          className="px-3 py-1.5 rounded-[4px] bg-slate-400/40 text-slate-600 dark:text-slate-400 border border-slate-400/40 text-[11px] font-mono font-semibold cursor-not-allowed opacity-60"
+                        >
+                          Report Misclassification
+                        </button>
+                      </div>
                     </div>
                   ) : (
                     <div>
@@ -881,7 +944,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                   )}
 
                   {/* Everything below is a classification output: hidden when the input was refused */}
-                  {singleResult.confidence !== 0 && (
+                  {singleResult.status !== 'REFUSED_NON_TIGRINYA' && singleResult.confidence !== 0 && (
                   <>
                   {/* Recharts Confidence Score Bar Chart */}
                   <div className="space-y-2 pt-2">
@@ -1305,9 +1368,9 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                             {item.text}
                           </td>
                           <td className="whitespace-nowrap">
-                            {item.confidence === 0 ? (
-                              <span className="px-2 py-0.5 rounded-[3px] font-semibold text-[11px] text-red-500 bg-red-500/10">
-                                {item.rejectionReason === 'amharic' ? 'Refused: Amharic, input Tigrinya' : 'Refused: not Tigrinya'}
+                            {(item.status === 'REFUSED_NON_TIGRINYA' || item.confidence === 0) ? (
+                              <span className="px-2 py-0.5 rounded-[3px] font-semibold text-[11px] font-mono text-red-500 bg-red-500/10">
+                                {item.rejectionReason === 'amharic' ? 'REFUSED_NON_TIGRINYA (Amharic)' : 'REFUSED_NON_TIGRINYA'}
                               </span>
                             ) : (
                             <span className={`px-2 py-0.5 rounded-[3px] font-semibold text-[11px] ${

@@ -135,3 +135,4 @@ export function explain(model, text, topN = 6) {
   }
   return out.filter((o) => o.contribution > 0).sort((a, b) => b.contribution - a.contribution).slice(0, topN);
 }
+

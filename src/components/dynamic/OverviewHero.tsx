@@ -75,8 +75,8 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
           <div className="grid grid-cols-3 gap-2">
             {[
               { key: 'Z', label: 'Variety Z (Standard)', prefix: 'ዝ-', sample: 'እቲ ሰብ ንዕኡ ዝገበረ ስራሕ' },
-              { key: 'L', label: 'Variety L (Enderta)', prefix: 'ል-', sample: 'እቲ ሰብ ንዕኡ ልገበረ ስራሕ' },
-              { key: 'D', label: 'Variety D (Rayya)', prefix: 'ድ-', sample: 'እቲ ሰብ ንዕኡ ድገበረ ስራሕ' }
+              { key: 'L', label: 'Variety L (Enderta)', prefix: 'ል-', sample: 'እት ሰብ ልኡ ልገበረ ስራሕ' },
+              { key: 'D', label: 'Variety D (Rayya)', prefix: 'ድ-', sample: 'እት ሰብ ድኡ ድገበረ ስራሕ' }
             ].map((v) => (
               <button
                 key={v.key}
@@ -95,8 +95,8 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
           <div className={`p-3 rounded-lg border text-xs font-serif ${isDark ? 'bg-slate-900 border-slate-800 text-slate-200' : 'bg-white border-slate-200 text-slate-900'}`}>
             <span className="font-mono text-[10px] text-rose-500 uppercase font-bold block mb-1">Live Output Preview:</span>
             “{selectedQuickVariety === 'Z' && 'እቲ ሰብ ንዕኡ ዝገበረ ስራሕ'}
-            {selectedQuickVariety === 'L' && 'እቲ ሰብ ንዕኡ ልገበረ ስራሕ'}
-            {selectedQuickVariety === 'D' && 'እቲ ሰብ ንዕኡ ድገበረ ስራሕ'}”
+            {selectedQuickVariety === 'L' && 'እት ሰብ ልኡ ልገበረ ስራሕ'}
+            {selectedQuickVariety === 'D' && 'እት ሰብ ድኡ ድገበረ ስራሕ'}”
           </div>
         </div>
 
