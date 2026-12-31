@@ -83,11 +83,16 @@ export const NewsletterPortal: React.FC = () => {
     if (!emailInput.trim()) return;
     setSubscribing(true);
     setSubError(null);
+    setSubscribedOk(false);
     try {
-      await subscribeEmail(emailInput);
-      setSubscribedOk(true);
+      const { savedRemote } = await subscribeEmail(emailInput);
       setEmailInput('');
-      confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+      if (savedRemote) {
+        setSubscribedOk(true);
+        confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+      } else {
+        setSubError('Could not reach the subscriber database right now. Your email was saved locally in this browser only—please try again once connected or after firestore.rules are published.');
+      }
     } catch (err) {
       setSubError(describeFirebaseError(err));
     } finally {
@@ -170,13 +175,13 @@ export const NewsletterPortal: React.FC = () => {
   };
 
   const handleManualDispatch = async (art: NewsletterArticle) => {
-    if (!window.confirm(`Send Issue #${art.issueNumber} ("${art.title}") to all active subscribers?`)) return;
+    if (!window.confirm(`Queue Issue #${art.issueNumber} ("${art.title}") for active subscribers?`)) return;
     setDispatchingId(art.id);
     try {
       const count = await dispatchNewsletterToSubscribers(art.id, art);
-      alert(`Successfully dispatched issue to ${count} active subscribers! (Simulation mode / API ready)`);
+      setSubError(`Queued Issue #${art.issueNumber} as pending for ${count} subscriber(s). Connect a server-side email endpoint to deliver emails automatically.`);
     } catch (err) {
-      alert(`Dispatch failed: ${describeFirebaseError(err)}`);
+      setSubError(`Dispatch failed: ${describeFirebaseError(err)}`);
     } finally {
       setDispatchingId(null);
     }
@@ -267,46 +272,93 @@ export const NewsletterPortal: React.FC = () => {
     }
   };
 
+  const isSafeLinkUrl = (raw: string): boolean => {
+    try {
+      const parsed = new URL(raw.trim());
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'mailto:';
+    } catch {
+      return false;
+    }
+  };
+
+  const isSafeImageUrl = (raw: string): boolean => {
+    const trimmed = raw.trim();
+    if (/^data:image\/(webp|png|jpeg|jpg|gif);base64,/i.test(trimmed)) return true;
+    try {
+      const parsed = new URL(trimmed);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch {
+      return false;
+    }
+  };
+
+  const renderInlineMarkdown = (input: string, keyPrefix: string): React.ReactNode[] => {
+    const tokenRegex = /(\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\([^)]+\))/g;
+    const parts = input.split(tokenRegex);
+    return parts.map((part, i) => {
+      const key = `${keyPrefix}-${i}`;
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        return <strong key={key}>{part.slice(2, -2)}</strong>;
+      }
+      if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+        return <em key={key}>{part.slice(1, -1)}</em>;
+      }
+      const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+      if (linkMatch) {
+        const [, label, href] = linkMatch;
+        if (isSafeLinkUrl(href)) {
+          return (
+            <a
+              key={key}
+              href={href.trim()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-rose-600 dark:text-rose-400 underline font-semibold"
+            >
+              {label}
+            </a>
+          );
+        }
+        return <span key={key}>{label}</span>;
+      }
+      return <React.Fragment key={key}>{part}</React.Fragment>;
+    });
+  };
+
   const renderRichContent = (text: string) => {
     if (!text) return null;
     const paragraphs = text.split('\n\n');
     return paragraphs.map((p, idx) => {
-      let trimmed = p.trim();
+      const trimmed = p.trim();
       if (trimmed.startsWith('## ')) {
-        return <h2 key={idx} className="font-serif text-xl sm:text-2xl font-bold mt-6 mb-3">{trimmed.replace('## ', '')}</h2>;
+        return <h2 key={idx} className="font-serif text-xl sm:text-2xl font-bold mt-6 mb-3">{trimmed.slice(3)}</h2>;
       }
       if (trimmed.startsWith('### ')) {
-        return <h3 key={idx} className="font-serif text-lg sm:text-xl font-bold mt-4 mb-2">{trimmed.replace('### ', '')}</h3>;
+        return <h3 key={idx} className="font-serif text-lg sm:text-xl font-bold mt-4 mb-2">{trimmed.slice(4)}</h3>;
       }
       if (trimmed.startsWith('> ')) {
         return (
           <blockquote key={idx} className="border-l-4 border-rose-500 pl-4 italic my-4 text-slate-700 dark:text-slate-300">
-            {trimmed.replace('> ', '')}
+            {renderInlineMarkdown(trimmed.slice(2), `bq-${idx}`)}
           </blockquote>
         );
       }
       if (trimmed.startsWith('![')) {
-        const match = trimmed.match(/!\[(.*?)\]\((.*?)\)/);
-        if (match) {
+        const match = trimmed.match(/^!\[(.*?)\]\((.*?)\)$/);
+        if (match && isSafeImageUrl(match[2])) {
           return (
             <div key={idx} className="my-4 rounded-xl overflow-hidden border border-inherit bg-slate-100 dark:bg-slate-800">
-              <img src={match[2]} alt={match[1]} className="w-full max-h-[450px] object-cover" />
+              <img src={match[2].trim()} alt={match[1]} className="w-full max-h-[450px] object-cover" />
             </div>
           );
         }
+        return null;
       }
 
-      let formattedHtml = trimmed
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*(.*?)\*/g, '<em>$1</em>')
-        .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-rose-600 dark:text-rose-400 underline font-semibold">$1</a>');
-
       return (
-        <p
-          key={idx}
-          className="leading-relaxed my-2"
-          dangerouslySetInnerHTML={{ __html: formattedHtml }}
-        />
+        <p key={idx} className="leading-relaxed my-2">
+          {renderInlineMarkdown(trimmed, `p-${idx}`)}
+        </p>
       );
     });
   };

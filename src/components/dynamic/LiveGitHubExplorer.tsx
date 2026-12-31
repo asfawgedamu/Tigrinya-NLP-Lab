@@ -364,6 +364,13 @@ export const LiveGitHubExplorer: React.FC = () => {
               Real-time exploration of public repositories, NLP experiments, backend architectures, 
               and database tools. Filter by language, topic, or clone directly.
             </p>
+            {offline && (
+              <p className={`mt-2 inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded border ${
+                isDark ? 'border-amber-500/40 bg-amber-500/10 text-amber-300' : 'border-amber-400 bg-amber-50 text-amber-800'
+              }`}>
+                Showing cached snapshot (GitHub API unavailable or rate-limited)
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-3">

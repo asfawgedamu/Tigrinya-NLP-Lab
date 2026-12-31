@@ -85,20 +85,28 @@ export const InteractiveContact: React.FC = () => {
         </div>
 
         {submittedStatus === 'success' && (
-          <div className="p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 flex items-start gap-3 text-emerald-200 text-sm">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+          <div role="status" className={`p-4 rounded-xl border flex items-start gap-3 text-sm ${
+            isDark
+              ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
+              : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+          }`}>
+            <CheckCircle2 className={`w-5 h-5 flex-shrink-0 mt-0.5 ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`} />
             <div>
-              <strong className="block font-semibold text-white">Thank you! Your message has been sent successfully.</strong>
-              It was dispatched directly to Asfaw&apos;s inbox via the secure Google Apps Script webhook.
+              <strong className={`block font-semibold ${isDark ? 'text-white' : 'text-emerald-950'}`}>Thank you! Your message has been sent.</strong>
+              It was submitted to Asfaw&apos;s inbox via the contact webhook.
             </div>
           </div>
         )}
 
         {submittedStatus === 'error' && (
-          <div className="p-4 rounded-xl bg-rose-950/60 border border-rose-500/40 flex items-start gap-3 text-rose-200 text-sm">
-            <AlertCircle className="w-5 h-5 text-rose-400 flex-shrink-0 mt-0.5" />
+          <div role="alert" className={`p-4 rounded-xl border flex items-start gap-3 text-sm ${
+            isDark
+              ? 'bg-rose-950/60 border-rose-500/40 text-rose-200'
+              : 'bg-rose-50 border-rose-300 text-rose-900'
+          }`}>
+            <AlertCircle className={`w-5 h-5 flex-shrink-0 mt-0.5 ${isDark ? 'text-rose-400' : 'text-rose-600'}`} />
             <div>
-              <strong className="block font-semibold text-white">Message delivery failed.</strong>
+              <strong className={`block font-semibold ${isDark ? 'text-white' : 'text-rose-950'}`}>Message delivery failed.</strong>
               Please use the direct Gmail button above or connect on LinkedIn.
             </div>
           </div>
@@ -124,10 +132,11 @@ export const InteractiveContact: React.FC = () => {
           {/* First name & Last name row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+              <label htmlFor="contact-first-name" className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                 First name
               </label>
               <input
+                id="contact-first-name"
                 type="text"
                 required
                 value={firstName}
@@ -141,10 +150,11 @@ export const InteractiveContact: React.FC = () => {
             </div>
 
             <div>
-              <label className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+              <label htmlFor="contact-last-name" className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                 Last name
               </label>
               <input
+                id="contact-last-name"
                 type="text"
                 required
                 value={lastName}
@@ -160,10 +170,11 @@ export const InteractiveContact: React.FC = () => {
 
           {/* Email row */}
           <div>
-            <label className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+            <label htmlFor="contact-email" className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
               Email address
             </label>
             <input
+              id="contact-email"
               type="email"
               required
               value={email}
@@ -178,10 +189,11 @@ export const InteractiveContact: React.FC = () => {
 
           {/* Subject row */}
           <div>
-            <label className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+            <label htmlFor="contact-subject" className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
               Subject
             </label>
             <input
+              id="contact-subject"
               type="text"
               required
               value={subject}
@@ -195,10 +207,11 @@ export const InteractiveContact: React.FC = () => {
 
           {/* Message row */}
           <div>
-            <label className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+            <label htmlFor="contact-message" className={`block text-xs font-mono uppercase tracking-wider mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
               Message
             </label>
             <textarea
+              id="contact-message"
               required
               rows={6}
               value={message}

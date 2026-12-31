@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { useAdmin } from '../context/AdminContext';
-import { Menu, X, Moon, Sun, Code2 } from 'lucide-react';
+import { Menu, X, Moon, Sun, Code2, Search } from 'lucide-react';
 
 export type ActiveTab = 'home' | 'projects' | 'resume' | 'code' | 'blog' | 'contact' | 'auth';
 
 interface NavbarProps {
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
+  onOpenCommandPalette?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
+export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenCommandPalette }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { toggleTheme, isDark } = useTheme();
-  const { user } = useAdmin();
+  useAdmin();
 
   const navLinks: Array<{ id: ActiveTab; label: string }> = [
     { id: 'home', label: 'Home' },
@@ -58,6 +59,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
                   key={item.id}
                   onClick={() => handleSelectTab(item.id)}
                   onMouseEnter={() => prefetchTab(item.id)}
+                  onFocus={() => prefetchTab(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`transition-colors duration-200 cursor-pointer pb-1 text-base font-medium ${
                     isActive
                       ? isDark 
@@ -74,8 +77,27 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
             })}
           </nav>
 
-          {/* Desktop Right Utilities (Source code & Theme toggle) */}
-          <div className="hidden md:flex items-center gap-3">
+          {/* Desktop Right Utilities (Search, Source code & Theme toggle) */}
+          <div className="hidden md:flex items-center gap-2.5">
+            {onOpenCommandPalette && (
+              <button
+                type="button"
+                onClick={onOpenCommandPalette}
+                className={`inline-flex items-center gap-2 px-3 py-2 rounded-[6px] border text-xs font-mono transition cursor-pointer ${
+                  isDark
+                    ? 'border-slate-800 text-slate-300 bg-slate-900/60 hover:bg-slate-900 hover:text-white'
+                    : 'border-[#C5CEC8] text-[#516064] bg-[#F2F5F0] hover:bg-[#E1E6E0] hover:text-[#17262A]'
+                }`}
+                title="Quick jump / search (Ctrl+K or ⌘K)"
+                aria-label="Open command palette"
+              >
+                <Search className="w-3.5 h-3.5" />
+                <span>Search</span>
+                <kbd className={`px-1.5 py-0.5 rounded text-[10px] border ${
+                  isDark ? 'border-slate-700 text-slate-400' : 'border-[#C5CEC8] text-[#516064]'
+                }`}>⌘K</kbd>
+              </button>
+            )}
             <a
               href="https://github.com/asfawgedamu/Tigrinya-NLP-Lab"
               target="_blank"
@@ -131,12 +153,26 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
               {isDark ? <Sun className="w-4 h-4 text-rose-300" /> : <Moon className="w-4 h-4 text-[#17262A]" />}
             </button>
 
+            {onOpenCommandPalette && (
+              <button
+                type="button"
+                onClick={onOpenCommandPalette}
+                className={`p-2 rounded-[6px] border transition-colors ${
+                  isDark ? 'border-slate-800 text-[#E6ECE8]' : 'border-[#C5CEC8] text-[#17262A]'
+                }`}
+                aria-label="Open command palette"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+            )}
+
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className={`p-2 rounded-[6px] border transition-colors ${
                 isDark ? 'border-slate-800 text-[#E6ECE8]' : 'border-[#C5CEC8] text-[#17262A]'
               }`}
               aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>

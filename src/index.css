@@ -7,45 +7,40 @@
  * Change a colour here and the whole site follows.
  */
 :root {
+  --font-inter: 'Inter';
+  --font-source-serif: 'Source Serif 4', 'Noto Serif Ethiopic';
+  --font-jetbrains: 'JetBrains Mono';
+  --bg: #0f172a;
+  --canvas: #020617;
+  --fg: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #fb7185;
+  --accent-strong: #fda4af;
+  --accent-ink: #0f172a;
+  --line: #1e293b;
+  --field: #475569;
+  --danger: #f87171;
+  --variety-z: #fb7185;
+  --variety-l: #f43f5e;
+  --variety-d: #3b82f6;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
   --bg: #ffffff;
   --canvas: #f3f2ef;
-  --fg: #1f2937;
-  --muted: #626b75;
-  --accent: #0a66c2;
-  --accent-strong: #004182;
+  --fg: #17262a;
+  --muted: #516064;
+  --accent: #be123c;
+  --accent-strong: #9f1239;
   --accent-ink: #ffffff;
-  --line: #e0e0e0;
-  --field: #8a929b;
+  --line: #cbd5e1;
+  --field: #64748b;
   --danger: #b3261e;
+  --variety-z: #e11d48;
+  --variety-l: #d97706;
+  --variety-d: #2563eb;
   color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #15191e;
-    --canvas: #0f1215;
-    --fg: #e8eaed;
-    --muted: #a3abb5;
-    --accent: #70b5f9;
-    --accent-strong: #9fcbfb;
-    --accent-ink: #0b1520;
-    --line: #2c333b;
-    --danger: #f2b8b5;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme='dark'] {
-  --bg: #15191e;
-  --canvas: #0f1215;
-  --fg: #e8eaed;
-  --muted: #a3abb5;
-  --accent: #70b5f9;
-  --accent-strong: #9fcbfb;
-  --accent-ink: #0b1520;
-  --line: #2c333b;
-  --danger: #f2b8b5;
-  color-scheme: dark;
 }
 
 /* Expose the tokens to Tailwind as utilities: bg-surface, text-muted, border-line, ... */
@@ -63,6 +58,7 @@
 
   --font-sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --container-page: 67.5rem;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.06);

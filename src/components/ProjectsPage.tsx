@@ -4,10 +4,25 @@ import { ResearchDataPortal } from './dynamic/ResearchDataPortal';
 import { TigrinyaDialectLab } from './TigrinyaDialectLab';
 import { TigrinyaNlpExplorer } from './dynamic/TigrinyaNlpExplorer';
 
-export const ProjectsPage: React.FC = () => {
+interface ProjectsPageProps {
+  initialModule?: 'none' | 'nlp' | 'data-portal';
+  onModuleChange?: (module: 'none' | 'nlp' | 'data-portal') => void;
+}
+
+export const ProjectsPage: React.FC<ProjectsPageProps> = ({ initialModule = 'none', onModuleChange }) => {
   const { isDark } = useTheme();
-  const [activeSecondaryModule, setActiveSecondaryModule] = useState<'none' | 'nlp' | 'data-portal'>('none');
+  const [activeSecondaryModule, setActiveSecondaryModuleState] = useState<'none' | 'nlp' | 'data-portal'>(initialModule);
   const [labInitialText, setLabInitialText] = useState<string | undefined>(undefined);
+
+  React.useEffect(() => {
+    setActiveSecondaryModuleState(initialModule);
+  }, [initialModule]);
+
+  const setActiveSecondaryModule = (module: 'none' | 'nlp' | 'data-portal') => {
+    setActiveSecondaryModuleState(module);
+    onModuleChange?.(module);
+  };
+
   const handleSendToDialectLab = (text: string) => {
     setLabInitialText(text);
     setActiveSecondaryModule('none');

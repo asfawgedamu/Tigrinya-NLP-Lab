@@ -72,7 +72,7 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
             <span className="font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Interactive Dialect Quick-Compare</span>
             <span className="opacity-70">Click to preview morphological shift</span>
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {[
               { key: 'Z', label: 'Variety Z (Standard)', prefix: 'ዝ-', sample: 'እቲ ሰብ ንዕኡ ዝገበረ ስራሕ' },
               { key: 'L', label: 'Variety L (Enderta)', prefix: 'ል-', sample: 'እት ሰብ ልኡ ልገበረ ስራሕ' },
@@ -118,7 +118,8 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
           <p className={`leading-relaxed ${muted}`}>
             Tigrinya varieties are defined by their linguistic markers, not by where people live. The study groups them as
             Z, L and D, built the first annotated dataset for the task, and compared classical and deep learning models.
-            Character-level CNNs reached {USER_INFO.stats.accuracyNlp} accuracy.
+            Character-level CNNs reached {USER_INFO.stats.accuracyNlp} accuracy in the paper; the interactive lab runs a fast,
+            privacy-preserving TF-IDF + logistic regression model directly in your browser.
           </p>
         </div>
 
@@ -159,7 +160,7 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
           <button onClick={() => onNavigate('projects')} className={primaryBtn}>
             Open the Lab <ArrowRight className="w-4 h-4" />
           </button>
-          <button onClick={() => onNavigate('projects')} className={ghostBtn}>
+          <button onClick={() => onNavigate('corpus')} className={ghostBtn}>
             <Database className="w-4 h-4" /> Browse the Sample Corpus
           </button>
           <a href={paper.url} target="_blank" rel="noopener noreferrer" className={ghostBtn}>

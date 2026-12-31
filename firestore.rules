@@ -5,17 +5,50 @@ service cloud.firestore {
 
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email == 'asfawg@gmail.com';
+        && request.auth.token.email == 'asfawg@gmail.com'
+        && request.auth.token.email_verified == true;
     }
 
-    function isText(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function isText(v, max) {
+      return v is string && v.size() > 0 && v.size() <= max;
+    }
+
+    function isValidEmail(v) {
+      return v is string && v.size() > 3 && v.size() <= 200
+        && v.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function notBlocked() {
+      return request.auth != null
+        && !exists(/databases/$(database)/documents/blocked/$(request.auth.uid));
+    }
+
+    function commentsOpen() {
+      return !exists(/databases/$(database)/documents/settings/public)
+        || get(/databases/$(database)/documents/settings/public).data.commentsOpen != false;
+    }
+
+    // Requires the client to stamp limits/{uid}.lastWriteAt = request.time in the same batch,
+    // and enforces a 15-second cooldown between public writes.
+    function rateLimitOk() {
+      let limPath = /databases/$(database)/documents/limits/$(request.auth.uid);
+      return existsAfter(limPath)
+        && getAfter(limPath).data.lastWriteAt == request.time
+        && (!exists(limPath)
+            || request.time > get(limPath).data.lastWriteAt + duration.value(15, 's'));
+    }
+
+    function notOwnerImpersonation(author) {
+      return !(author in ['Asfaw Gedamu', 'Author']);
+    }
 
     // ---- Comments & Votes ----
     function validComment(d) {
       return d.keys().hasAll(['author', 'category', 'text', 'upvotes', 'createdAt'])
-        && d.keys().hasOnly(['author', 'affiliation', 'category', 'text', 'upvotes', 'createdAt'])
+        && d.keys().hasOnly(['author', 'affiliation', 'category', 'text', 'upvotes', 'authorUid', 'createdAt'])
         && isText(d.author, 100)
         && (!('affiliation' in d) || (d.affiliation is string && d.affiliation.size() <= 150))
+        && (!('authorUid' in d) || (request.auth != null && d.authorUid == request.auth.uid))
         && d.category in ['General Feedback', 'Dialect Inquiry', 'Research Discussion', 'Feature Request']
         && isText(d.text, 2000)
         && d.upvotes is int
@@ -24,25 +57,45 @@ service cloud.firestore {
 
     match /comments/{commentId} {
       allow read: if true;
-      allow create: if (validComment(request.resource.data) && request.resource.data.upvotes == 0) || isAdmin();
-      allow update: if (
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['upvotes'])
+      allow create: if isAdmin()
+        || (
+          request.auth != null
+          && notBlocked()
+          && commentsOpen()
+          && rateLimitOk()
+          && validComment(request.resource.data)
+          && notOwnerImpersonation(request.resource.data.author)
+          && request.resource.data.upvotes == 0
+        );
+      allow update: if isAdmin()
+        || (
+          request.auth != null
+          && notBlocked()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['upvotes'])
           && request.resource.data.upvotes == resource.data.upvotes + 1
-        ) || isAdmin();
+          && !exists(/databases/$(database)/documents/comments/$(commentId)/votes/$(request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/comments/$(commentId)/votes/$(request.auth.uid))
+        );
       allow delete: if isAdmin();
 
       match /votes/{voteId} {
-        allow read: if true;
-        allow create: if request.auth != null && request.auth.uid == voteId && request.resource.data.createdAt == request.time;
+        allow read: if (request.auth != null && request.auth.uid == voteId) || isAdmin();
+        allow create: if request.auth != null
+          && request.auth.uid == voteId
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time;
         allow delete: if isAdmin();
       }
     }
 
     // ---- Replies ----
     function validReply(d) {
-      return d.keys().hasOnly(['commentId', 'author', 'text', 'isOwner', 'createdAt'])
-        && d.keys().hasAll(['commentId', 'author', 'text', 'isOwner', 'createdAt'])
+      return d.keys().hasAll(['commentId', 'author', 'text', 'isOwner', 'createdAt'])
+        && d.keys().hasOnly(['commentId', 'parentReplyId', 'replyToName', 'author', 'text', 'isOwner', 'authorUid', 'createdAt'])
         && isText(d.commentId, 128)
+        && (!('parentReplyId' in d) || isText(d.parentReplyId, 128))
+        && (!('replyToName' in d) || (d.replyToName is string && d.replyToName.size() <= 100))
+        && (!('authorUid' in d) || (request.auth != null && d.authorUid == request.auth.uid))
         && isText(d.author, 100)
         && isText(d.text, 2000)
         && d.isOwner is bool
@@ -53,7 +106,16 @@ service cloud.firestore {
 
     match /replies/{replyId} {
       allow read: if true;
-      allow create: if validReply(request.resource.data);
+      allow create: if (isAdmin() && validReply(request.resource.data))
+        || (
+          request.auth != null
+          && notBlocked()
+          && commentsOpen()
+          && rateLimitOk()
+          && validReply(request.resource.data)
+          && notOwnerImpersonation(request.resource.data.author)
+          && request.resource.data.isOwner == false
+        );
       allow update: if false;
       allow delete: if isAdmin();
     }
@@ -61,12 +123,13 @@ service cloud.firestore {
     // ---- Misclassification Reports ----
     function validReport(d) {
       return d.keys().hasAll(['text', 'predicted', 'correct', 'status', 'timestamp', 'createdAt'])
-        && d.keys().hasOnly(['text', 'predicted', 'errorType', 'correct', 'notes', 'timestamp', 'createdAt', 'status'])
+        && d.keys().hasOnly(['text', 'predicted', 'errorType', 'correct', 'notes', 'timestamp', 'createdAt', 'authorUid', 'status'])
         && isText(d.text, 2000)
         && d.predicted is string && d.predicted.size() <= 100
         && d.correct is string && d.correct.size() <= 100
         && (!('errorType' in d) || (d.errorType is string && d.errorType.size() <= 100))
         && (!('notes' in d) || (d.notes is string && d.notes.size() <= 1000))
+        && (!('authorUid' in d) || (request.auth != null && d.authorUid == request.auth.uid))
         && d.timestamp is string && d.timestamp.size() <= 100
         && d.status == 'Pending Validation'
         && d.createdAt == request.time;
@@ -74,7 +137,14 @@ service cloud.firestore {
 
     match /feedbackSubmissions/{reportId} {
       allow read: if isAdmin();
-      allow create: if validReport(request.resource.data);
+      allow create: if (isAdmin() && validReport(request.resource.data))
+        || (
+          request.auth != null
+          && notBlocked()
+          && commentsOpen()
+          && rateLimitOk()
+          && validReport(request.resource.data)
+        );
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'moderatorComment'])
         && request.resource.data.status in ['Approved', 'Rejected']
@@ -99,32 +169,58 @@ service cloud.firestore {
     match /newsletterArticles/{articleId} {
       allow read: if true;
       allow create: if isAdmin() && validArticle(request.resource.data);
-      allow update: if isAdmin() && validArticle(request.resource.data);
+      allow update: if isAdmin();
       allow delete: if isAdmin();
     }
 
     // ---- Newsletter Subscribers ----
     match /subscribers/{subscriberId} {
       allow read: if isAdmin();
-      allow create, update: if request.resource.data.email is string
-        && request.resource.data.email.size() <= 200;
+      allow create: if isValidEmail(request.resource.data.email)
+        && request.resource.data.keys().hasOnly(['email', 'active', 'createdAt', 'authorUid'])
+        && request.resource.data.active == true
+        && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time)
+        && (!('authorUid' in request.resource.data)
+            || (request.resource.data.authorUid is string && request.resource.data.authorUid.size() <= 128));
+      allow update, delete: if isAdmin();
     }
 
     // ---- Newsletter Dispatches Log ----
     match /newsletterDispatches/{dispatchId} {
-      allow read: if true;
+      allow read: if isAdmin();
       allow write: if isAdmin();
+    }
+
+    // ---- User Profiles ----
+    match /users/{uid} {
+      allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+      allow create: if isAdmin()
+        || (
+          request.auth != null
+          && request.auth.uid == uid
+          && (!('role' in request.resource.data) || request.resource.data.role == 'user')
+        );
+      allow update: if isAdmin()
+        || (
+          request.auth != null
+          && request.auth.uid == uid
+          && (!('role' in request.resource.data) || request.resource.data.role == resource.data.role)
+        );
+      allow delete: if isAdmin();
     }
 
     // ---- Rate Limits (limits/{uid}) ----
     match /limits/{uid} {
-      allow read: if true;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['lastWriteAt'])
+        && request.resource.data.lastWriteAt == request.time;
     }
 
     // ---- Blocked Users (blocked/{uid}) ----
     match /blocked/{uid} {
-      allow read: if true;
+      allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
       allow write: if isAdmin();
     }
 

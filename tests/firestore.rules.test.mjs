@@ -7,7 +7,7 @@ import {
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/firestore';
 
-const ADMIN_EMAIL = 'REPLACE_WITH_YOUR_GOOGLE_EMAIL@gmail.com';
+const ADMIN_EMAIL = 'asfawg@gmail.com';
 let env;
 const ts = () => firebase.firestore.FieldValue.serverTimestamp();
 

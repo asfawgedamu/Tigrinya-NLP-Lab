@@ -38,7 +38,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
       subtitle: 'Browse and export 52 parallel texts in Variety Z, L and D',
       category: 'Research & NLP',
       icon: BookOpen,
-      action: () => { onNavigate('projects'); onClose(); }
+      action: () => { onNavigate('corpus'); onClose(); }
     },
     {
       id: 'nav-nlp',
@@ -86,7 +86,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
       subtitle: 'Tigrinya Dialect Identification (kiG8qiUFm2u)',
       category: 'Research & NLP',
       icon: Sparkles,
-      action: () => { window.open('https://openreview.net/pdf?id=kiG8qiUFm2u', '_blank', 'noopener,noreferrer'); onClose(); }
+      action: () => {
+        const a = document.createElement('a');
+        a.href = 'https://openreview.net/pdf?id=kiG8qiUFm2u';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        onClose();
+      }
     }
   ];
 

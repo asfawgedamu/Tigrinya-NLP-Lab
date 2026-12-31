@@ -162,37 +162,41 @@ export function subscribeDispatchLogs(onData: (items: NewsletterDispatchLog[]) =
   }, onError);
 }
 
-export async function subscribeEmail(email: string): Promise<void> {
+export async function subscribeEmail(email: string): Promise<{ savedRemote: boolean }> {
   const cleanEmail = cleanText(email).toLowerCase();
-  if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
     throw new Error('Please enter a valid email address.');
   }
 
-  // Save to localStorage immediately for guaranteed success
+  let savedRemote = false;
+  let authorUid = 'visitor';
+  try {
+    const user = await ensureVisitor();
+    authorUid = user.uid;
+  } catch { /* Anonymous sign-in optional for subscriber doc */ }
+
+  try {
+    await confirmed(addDoc(collection(db, 'subscribers'), {
+      email: cleanEmail,
+      active: true,
+      createdAt: serverTimestamp(),
+      authorUid,
+    }));
+    savedRemote = true;
+  } catch (err) {
+    console.warn('Firestore remote subscriber sync failed:', err);
+  }
+
+  // Keep a local marker only as a convenience cache for the current browser
   try {
     const local = JSON.parse(localStorage.getItem('tdi_subscribers') || '[]') as string[];
     if (!local.includes(cleanEmail)) {
       local.push(cleanEmail);
       localStorage.setItem('tdi_subscribers', JSON.stringify(local));
     }
-  } catch {}
+  } catch { /* ignore storage errors */ }
 
-  // Attempt background sync to Firestore without throwing
-  try {
-    let authorUid = 'visitor';
-    try {
-      const user = await ensureVisitor();
-      authorUid = user.uid;
-    } catch {}
-    await addDoc(collection(db, 'subscribers'), {
-      email: cleanEmail,
-      active: true,
-      createdAt: serverTimestamp(),
-      authorUid,
-    });
-  } catch (err) {
-    console.warn('Firestore remote subscriber sync handled locally:', err);
-  }
+  return { savedRemote };
 }
 
 export async function unsubscribeEmail(email: string): Promise<void> {
@@ -217,16 +221,11 @@ export async function dispatchNewsletterToSubscribers(articleId: string, article
   const recipientCount = activeSubs.length;
   const dispatchTimestamp = new Date().toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
-  const apiKey = (import.meta as any).env?.VITE_RESEND_API_KEY;
-  if (apiKey) {
-    console.log(`[Email Provider] Sending live email via Resend/SendGrid API to ${recipientCount} recipients...`);
-  } else {
-    console.log(`[Email Simulation Mode] Queued dispatch for Article #${article.issueNumber} to ${recipientCount} active subscribers.`);
-  }
-
+  // Email provider API keys must live strictly on a server/Cloud Function, never in VITE_* browser code.
+  // Until a server-side dispatch endpoint is wired up, record the queue entry honestly as 'pending'.
   await confirmed(updateDoc(doc(db, 'newsletterArticles', articleId), {
     emailSentAt: dispatchTimestamp,
-    dispatchStatus: 'sent',
+    dispatchStatus: 'pending',
     recipientCount,
   }));
 
@@ -235,7 +234,7 @@ export async function dispatchNewsletterToSubscribers(articleId: string, article
     articleTitle: article.title,
     issueNumber: article.issueNumber,
     recipientCount,
-    status: 'sent',
+    status: 'pending',
     dispatchedAt: dispatchTimestamp,
     createdAt: serverTimestamp(),
   }));

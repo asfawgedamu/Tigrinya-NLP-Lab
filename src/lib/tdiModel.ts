@@ -6,6 +6,7 @@
 //    browser differs by even one byte (corruption, a bad CDN cache, tampering), it is refused and the UI says so.
 import { useEffect, useState } from 'react';
 import { explain, predict, prepareModel } from './tdiInfer.mjs';
+import { loadVerifiedJsonModel } from './modelCache';
 
 export type VarietyCode = 'Z' | 'L' | 'D';
 
@@ -29,8 +30,6 @@ export interface TdiPrediction {
   probabilities?: Record<VarietyCode, number>;
 }
 
-declare const __TDI_MODEL_SHA256__: string;
-
 const BASE = import.meta.env.BASE_URL || '/';
 const MODEL_URL = `${BASE}models/tdi_model.json`;
 const CARD_URL = `${BASE}models/model_card.json`;
@@ -39,24 +38,18 @@ let model: any = null;
 let card: TdiModelCard | null = null;
 let loading: Promise<void> | null = null;
 
-async function sha256Hex(buf: ArrayBuffer): Promise<string | null> {
-  const subtle = globalThis.crypto?.subtle;
-  if (!subtle) return null; // plain-http page on a LAN address: hashing is unavailable, so the check is skipped
-  const digest = await subtle.digest('SHA-256', buf);
-  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-/** Fetch, verify and prepare the model. Safe to call many times: the work happens once. */
+/** Fetch (or load from IndexedDB cache), verify and prepare the model. Safe to call many times. */
 export function loadTdiModel(): Promise<void> {
   if (model) return Promise.resolve();
   if (!loading) {
     loading = (async () => {
-      const res = await fetch(MODEL_URL, { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`model download failed (HTTP ${res.status})`);
-      const buf = await res.arrayBuffer();
-      const hash = await sha256Hex(buf);
-      if (hash && hash !== __TDI_MODEL_SHA256__) throw new Error('model file failed its integrity check');
-      model = prepareModel(JSON.parse(new TextDecoder().decode(buf)));
+      const raw = await loadVerifiedJsonModel<Record<string, unknown>>(
+        'tdi_model',
+        MODEL_URL,
+        __TDI_MODEL_SHA256__,
+        'model file',
+      );
+      model = prepareModel(raw);
       try {
         const c = await fetch(CARD_URL);
         if (c.ok) card = await c.json();

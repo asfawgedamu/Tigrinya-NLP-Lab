@@ -952,11 +952,20 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                       <span className={isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}>Dialect Confidence Distribution</span>
                       <span className={isDark ? 'text-[#E6ECE8]' : 'text-[#17262A]'}>Probability Score (%)</span>
                     </div>
-                    <div className="h-44 w-full pt-1">
+                    <div
+                      className="h-44 w-full pt-1"
+                      role="img"
+                      aria-label={`Dialect probabilities: Variety Z ${(singleResult.distribution.varietyZ * 100).toFixed(1)}%, Variety L ${(singleResult.distribution.varietyL * 100).toFixed(1)}%, Variety D ${(singleResult.distribution.varietyD * 100).toFixed(1)}%`}
+                    >
+                      <span className="sr-only">
+                        Variety Z (Standard): {(singleResult.distribution.varietyZ * 100).toFixed(1)}%.
+                        Variety L (Enderta/Mekelle): {(singleResult.distribution.varietyL * 100).toFixed(1)}%.
+                        Variety D (Rayya): {(singleResult.distribution.varietyD * 100).toFixed(1)}%.
+                      </span>
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart
                           data={[
-                            { name: 'Var Z', fullName: 'Variety Z (Standard)', score: Number((singleResult.distribution.varietyZ * 100).toFixed(1)), fill: '#00F0FF' },
+                            { name: 'Var Z', fullName: 'Variety Z (Standard)', score: Number((singleResult.distribution.varietyZ * 100).toFixed(1)), fill: '#E11D48' },
                             { name: 'Var L', fullName: 'Variety L (Enderta/Mekelle)', score: Number((singleResult.distribution.varietyL * 100).toFixed(1)), fill: '#D97706' },
                             { name: 'Var D', fullName: 'Variety D (Rayya)', score: Number((singleResult.distribution.varietyD * 100).toFixed(1)), fill: '#2563EB' }
                           ]}
@@ -979,7 +988,7 @@ export const TigrinyaDialectLab: React.FC<TigrinyaDialectLabProps> = ({ initialT
                           />
                           <Bar dataKey="score" radius={[0, 4, 4, 0]} barSize={18}>
                             {[
-                              { fill: '#00F0FF' },
+                              { fill: '#E11D48' },
                               { fill: '#D97706' },
                               { fill: '#2563EB' }
                             ].map((entry, index) => (

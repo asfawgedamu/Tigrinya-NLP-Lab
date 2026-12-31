@@ -237,8 +237,9 @@ export const AuthPortal: React.FC = () => {
 
             <form onSubmit={handleChangePassword} className="space-y-3">
               <div className="space-y-1">
-                <label className="text-xs font-mono font-semibold">Current Password</label>
+                <label htmlFor="auth-current-password" className="text-xs font-mono font-semibold">Current Password</label>
                 <input
+                  id="auth-current-password"
                   type="password"
                   required
                   value={currentPassword}
@@ -249,8 +250,9 @@ export const AuthPortal: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-mono font-semibold">New Password</label>
+                  <label htmlFor="auth-new-password" className="text-xs font-mono font-semibold">New Password</label>
                   <input
+                    id="auth-new-password"
                     type="password"
                     required
                     value={newPassword}
@@ -259,8 +261,9 @@ export const AuthPortal: React.FC = () => {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-mono font-semibold">Confirm New Password</label>
+                  <label htmlFor="auth-confirm-password" className="text-xs font-mono font-semibold">Confirm New Password</label>
                   <input
+                    id="auth-confirm-password"
                     type="password"
                     required
                     value={confirmNewPassword}
@@ -311,12 +314,14 @@ export const AuthPortal: React.FC = () => {
         <form onSubmit={handleEmailAuth} className="space-y-4">
           {mode === 'signup' && (
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono font-semibold">
+              <label htmlFor="auth-full-name" className="block text-xs font-mono font-semibold">
                 Full Name
               </label>
               <input
+                id="auth-full-name"
                 type="text"
                 required
+                autoComplete="name"
                 placeholder="Enter your full name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -328,12 +333,14 @@ export const AuthPortal: React.FC = () => {
           )}
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-mono font-semibold">
+            <label htmlFor="auth-email" className="block text-xs font-mono font-semibold">
               Email address / username
             </label>
             <input
+              id="auth-email"
               type="text"
               required
+              autoComplete="email"
               placeholder="Enter your email or username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -346,7 +353,7 @@ export const AuthPortal: React.FC = () => {
           {mode !== 'forgot' && (
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-mono font-semibold">
+                <label htmlFor="auth-password" className="block text-xs font-mono font-semibold">
                   Password
                 </label>
                 {mode === 'login' && (
@@ -360,8 +367,10 @@ export const AuthPortal: React.FC = () => {
                 )}
               </div>
               <input
+                id="auth-password"
                 type="password"
                 required
+                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -438,7 +447,7 @@ export const AuthPortal: React.FC = () => {
                 <path fill="#FBBC05" d="M5.28 14.25c-.25-.72-.38-1.5-.38-2.25s.13-1.53.38-2.25V6.6H1.2C.44 8.13 0 9.87 0 12s.44 3.87 1.2 5.4l4.08-3.15z"/>
                 <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.24 0 3.2 2.68 1.2 6.6l4.08 3.15c.95-2.84 3.6-4.95 6.72-4.95z"/>
               </svg>
-              <span>በGoogle ይግቡ</span>
+              <span>Continue with Google</span>
             </button>
           </div>
         )}

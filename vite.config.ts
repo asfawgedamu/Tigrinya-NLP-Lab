@@ -21,12 +21,17 @@ const CSP = [
   "form-action 'self'",
 ].join('; ');
 
-// SHA-256 of the deployed model file. The browser re-computes it after download and refuses a mismatching file.
+// SHA-256 of the deployed model files. The browser re-computes them after download and refuses mismatching files.
 const modelFile = path.join(__dirname, 'public', 'models', 'tdi_model.json');
 const TDI_MODEL_SHA256 = fs.existsSync(modelFile) ? crypto.createHash('sha256').update(fs.readFileSync(modelFile)).digest('hex') : '';
+const gateFile = path.join(__dirname, 'public', 'models', 'language_gate.json');
+const LANG_GATE_SHA256 = fs.existsSync(gateFile) ? crypto.createHash('sha256').update(fs.readFileSync(gateFile)).digest('hex') : '';
 
 export default defineConfig({
-  define: { __TDI_MODEL_SHA256__: JSON.stringify(TDI_MODEL_SHA256) },
+  define: {
+    __TDI_MODEL_SHA256__: JSON.stringify(TDI_MODEL_SHA256),
+    __LANG_GATE_SHA256__: JSON.stringify(LANG_GATE_SHA256),
+  },
   plugins: [
     react(),
     tailwindcss(),

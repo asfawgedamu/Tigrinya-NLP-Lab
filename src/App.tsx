@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback } from 'react';
 import { Navbar, ActiveTab } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { OverviewHero } from './components/dynamic/OverviewHero';
@@ -11,27 +11,79 @@ const AuthPortal = lazy(() => import('./components/dynamic/AuthPortal').then((m)
 import { CommandPalette } from './components/dynamic/CommandPalette';
 import { useTheme } from './context/ThemeContext';
 
+type ProjectsSubView = 'none' | 'nlp' | 'data-portal';
+
+function parseLocation(pathname: string): { tab: ActiveTab; subView: ProjectsSubView } {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/projects/corpus') return { tab: 'projects', subView: 'data-portal' };
+  if (clean === '/projects/benchmarks') return { tab: 'projects', subView: 'nlp' };
+  if (clean === '/projects') return { tab: 'projects', subView: 'none' };
+  if (clean === '/resume') return { tab: 'resume', subView: 'none' };
+  if (clean === '/code') return { tab: 'code', subView: 'none' };
+  if (clean === '/newsletter' || clean === '/blog') return { tab: 'blog', subView: 'none' };
+  if (clean === '/contact') return { tab: 'contact', subView: 'none' };
+  if (clean === '/login' || clean === '/auth') return { tab: 'auth', subView: 'none' };
+  return { tab: 'home', subView: 'none' };
+}
+
+function toPath(tab: ActiveTab, subView: ProjectsSubView = 'none'): string {
+  if (tab === 'projects') {
+    if (subView === 'data-portal') return '/projects/corpus';
+    if (subView === 'nlp') return '/projects/benchmarks';
+    return '/projects';
+  }
+  if (tab === 'resume') return '/resume';
+  if (tab === 'code') return '/code';
+  if (tab === 'blog') return '/newsletter';
+  if (tab === 'contact') return '/contact';
+  if (tab === 'auth') return '/login';
+  return '/';
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('home');
+  const initial = parseLocation(window.location.pathname);
+  const [activeTab, setActiveTabState] = useState<ActiveTab>(initial.tab);
+  const [projectsSubView, setProjectsSubView] = useState<ProjectsSubView>(initial.subView);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState<boolean>(false);
   const { isDark } = useTheme();
 
-  // Prefetch lazy components on idle to eliminate navigation lag
+  const navigateTo = useCallback((tab: ActiveTab, subView: ProjectsSubView = 'none') => {
+    setActiveTabState(tab);
+    setProjectsSubView(subView);
+    const nextPath = toPath(tab, subView);
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({ tab, subView }, '', nextPath + window.location.hash);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  // Keep browser Back/Forward synchronized
   useEffect(() => {
+    const onPopState = () => {
+      const parsed = parseLocation(window.location.pathname);
+      setActiveTabState(parsed.tab);
+      setProjectsSubView(parsed.subView);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Bandwidth-friendly idle prefetch: only prefetch ProjectsPage when not in Save-Data mode
+  // (hover/focus prefetching in Navbar loads the remaining views on intent)
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g') {
+      return;
+    }
     const prefetch = () => {
       import('./components/ProjectsPage');
-      import('./components/dynamic/InteractiveResume');
-      import('./components/dynamic/LiveGitHubExplorer');
-      import('./components/dynamic/InteractiveContact');
-      import('./components/dynamic/NewsletterPortal');
-      import('./components/dynamic/AuthPortal');
     };
     if ('requestIdleCallback' in window) {
-      (window as any).requestIdleCallback(prefetch, { timeout: 1200 });
-    } else {
-      const t = setTimeout(prefetch, 800);
-      return () => clearTimeout(t);
+      const id = (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(prefetch, { timeout: 1500 });
+      return () => (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(id);
     }
+    const t = setTimeout(prefetch, 1200);
+    return () => clearTimeout(t);
   }, []);
 
   // Global keyboard shortcut for Cmd+K / Ctrl+K
@@ -48,35 +100,39 @@ export default function App() {
   }, []);
 
   const handleNavigate = (target: string) => {
-    if (target === 'nlp-lab' || target === 'fastapi-arch' || target === 'database-console' || target === 'projects') {
-      setActiveTab('projects');
+    if (target === 'corpus' || target === 'sample-corpus') {
+      navigateTo('projects', 'data-portal');
+    } else if (target === 'benchmarks') {
+      navigateTo('projects', 'nlp');
+    } else if (target === 'nlp-lab' || target === 'fastapi-arch' || target === 'database-console' || target === 'projects') {
+      navigateTo('projects', 'none');
     } else if (target === 'resume-cv' || target === 'resume') {
-      setActiveTab('resume');
+      navigateTo('resume');
     } else if (target === 'github-hub' || target === 'code') {
-      setActiveTab('code');
+      navigateTo('code');
     } else if (target === 'blog' || target === 'newsletter') {
-      setActiveTab('blog');
+      navigateTo('blog');
     } else if (target === 'contact') {
-      setActiveTab('contact');
+      navigateTo('contact');
     } else if (target === 'auth' || target === 'signin' || target === 'signup' || target === 'login') {
-      setActiveTab('auth');
+      navigateTo('auth');
     } else {
-      setActiveTab('home');
+      navigateTo('home');
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <div className={`min-h-screen flex flex-col font-sans transition-colors duration-150 ${
-      isDark 
-        ? 'bg-slate-950 text-slate-100' 
+      isDark
+        ? 'bg-slate-950 text-slate-100'
         : 'bg-[#f3f2ef] text-[#17262A]'
     }`}>
-      
+
       {/* Navigation Header (Home, Projects, Resume, Code, Newsletter, Contact, Login) */}
       <Navbar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={(tab) => navigateTo(tab)}
+        onOpenCommandPalette={() => setCommandPaletteOpen(true)}
       />
 
       {/* Command Palette Modal */}
@@ -89,33 +145,33 @@ export default function App() {
       {/* Main Content Router */}
       <main className="flex-1">
         <Suspense fallback={<div className="p-12 text-center font-mono text-xs opacity-70">Loading view…</div>}>
-        {activeTab === 'home' && (
-          <OverviewHero onNavigate={handleNavigate} />
-        )}
+          {activeTab === 'home' && (
+            <OverviewHero onNavigate={handleNavigate} />
+          )}
 
-        {activeTab === 'projects' && (
-          <ProjectsPage />
-        )}
+          {activeTab === 'projects' && (
+            <ProjectsPage initialModule={projectsSubView} onModuleChange={(m) => navigateTo('projects', m)} />
+          )}
 
-        {activeTab === 'resume' && (
-          <InteractiveResume />
-        )}
+          {activeTab === 'resume' && (
+            <InteractiveResume />
+          )}
 
-        {activeTab === 'code' && (
-          <LiveGitHubExplorer />
-        )}
+          {activeTab === 'code' && (
+            <LiveGitHubExplorer />
+          )}
 
-        {activeTab === 'blog' && (
-          <NewsletterPortal />
-        )}
+          {activeTab === 'blog' && (
+            <NewsletterPortal />
+          )}
 
-        {activeTab === 'contact' && (
-          <InteractiveContact />
-        )}
+          {activeTab === 'contact' && (
+            <InteractiveContact />
+          )}
 
-        {activeTab === 'auth' && (
-          <AuthPortal />
-        )}
+          {activeTab === 'auth' && (
+            <AuthPortal />
+          )}
         </Suspense>
       </main>
 
