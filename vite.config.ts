@@ -44,20 +44,14 @@ export default defineConfig({
       ],
     },
     {
-      // In dev, serve the static pages in /public (work.html, cv.html, ...) instead of the SPA shell.
-      name: 'serve-public-html',
-      configureServer(server) {
-        server.middlewares.use((req, res, next) => {
-          if (req.url && req.url.endsWith('.html') && req.url !== '/' && req.url !== '/index.html') {
-            const filePath = path.join(__dirname, 'public', req.url.split('?')[0]);
-            if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
-              res.setHeader('Content-Type', 'text/html; charset=utf-8');
-              res.end(fs.readFileSync(filePath));
-              return;
-            }
-          }
-          next();
-        });
+      // Never deploy chat screenshots saved by the workspace under public/assets/aistudio.
+      name: 'exclude-aistudio-uploads',
+      apply: 'build',
+      closeBundle() {
+        const uploadsDir = path.join(__dirname, 'dist', 'assets', 'aistudio');
+        if (fs.existsSync(uploadsDir)) {
+          fs.rmSync(uploadsDir, { recursive: true, force: true });
+        }
       },
     },
   ],

@@ -119,20 +119,26 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ initialModule = 'non
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
             <div 
               onClick={() => setActiveSecondaryModule('nlp')}
-              className={`p-5 rounded-2xl border transition cursor-pointer group ${
+              className={`row-hover p-5 rounded-2xl border transition cursor-pointer group ${
                 isDark ? 'border-slate-800 bg-slate-900/60 hover:border-rose-500/50' : 'border-slate-300 bg-white hover:border-rose-600 shadow-md'
               }`}
             >
-              <h4 className="font-serif font-bold text-base group-hover:text-rose-400 transition-colors">Benchmarks &amp; Ge&apos;ez Fidel</h4>
+              <h4 className="font-serif font-bold text-base group-hover:text-rose-400 transition-colors">
+                Benchmarks &amp; Ge&apos;ez Fidel
+                <span aria-hidden="true" className="row-arrow ml-1.5 text-rose-600 dark:text-rose-400">&rarr;</span>
+              </h4>
               <p className={`text-xs mt-1 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Explore character consonant &amp; vowel matrix and model accuracy scores.</p>
             </div>
             <div 
               onClick={() => setActiveSecondaryModule('data-portal')}
-              className={`p-5 rounded-2xl border transition cursor-pointer group ${
+              className={`row-hover p-5 rounded-2xl border transition cursor-pointer group ${
                 isDark ? 'border-slate-800 bg-slate-900/60 hover:border-rose-500/50' : 'border-slate-300 bg-white hover:border-rose-600 shadow-md'
               }`}
             >
-              <h4 className="font-serif font-bold text-base group-hover:text-rose-400 transition-colors">Sample Corpus</h4>
+              <h4 className="font-serif font-bold text-base group-hover:text-rose-400 transition-colors">
+                Sample Corpus
+                <span aria-hidden="true" className="row-arrow ml-1.5 text-rose-600 dark:text-rose-400">&rarr;</span>
+              </h4>
               <p className={`text-xs mt-1 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Browse the 52 verified parallel texts in all three varieties, send any text to the Lab, or export the data.</p>
             </div>
           </div>

@@ -119,6 +119,7 @@
     *,
     *::before,
     *::after {
+      animation: none !important;
       transition: none !important;
       scroll-behavior: auto !important;
     }
@@ -208,5 +209,76 @@
     border: 1px solid var(--line);
     padding: 0.4em 0.7em;
     text-align: left;
+  }
+
+  /* Editorial micro-interactions (additive, transform & opacity only) */
+  .editorial-link,
+  .article-body a {
+    position: relative;
+    text-decoration: none;
+    transition: opacity 180ms ease-out;
+  }
+  .editorial-link::after,
+  .article-body a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.65;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 200ms ease-out, opacity 200ms ease-out;
+  }
+  .editorial-link:hover::after,
+  .editorial-link:focus-visible::after,
+  .article-body a:hover::after,
+  .article-body a:focus-visible::after {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  .row-arrow {
+    display: inline-block;
+    transition: transform 200ms ease-out;
+  }
+  .row-hover:hover .row-arrow,
+  .row-hover:focus-within .row-arrow {
+    transform: translateX(4px);
+  }
+
+  @keyframes ln-rock {
+    0%   { transform: rotate(0deg); }
+    20%  { transform: rotate(-10deg); }
+    45%  { transform: rotate(10deg); }
+    68%  { transform: rotate(-6deg); }
+    85%  { transform: rotate(4deg); }
+    100% { transform: rotate(0deg); }
+  }
+  footer .badge-ln {
+    display: inline-flex;
+    transform-origin: center bottom;
+  }
+  footer .badge-ln:hover,
+  footer .badge-ln:focus-visible {
+    animation: ln-rock 500ms ease-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .editorial-link,
+    .editorial-link::after,
+    .article-body a,
+    .article-body a::after,
+    .row-arrow,
+    footer .badge-ln {
+      animation: none !important;
+      transition: none !important;
+    }
+    .row-hover:hover .row-arrow,
+    .row-hover:focus-within .row-arrow {
+      transform: none !important;
+    }
   }
 }

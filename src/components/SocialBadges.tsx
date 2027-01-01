@@ -22,7 +22,7 @@ export const SocialBadges: React.FC<SocialBadgesProps> = ({ className = '' }) =>
         href="https://linkedin.com/in/asfawgedamu" 
         target="_blank" 
         rel="noopener noreferrer"
-        className="transition-transform hover:-translate-y-0.5"
+        className="badge-ln transition-transform hover:-translate-y-0.5"
         title="Connect on LinkedIn"
       >
         <img 

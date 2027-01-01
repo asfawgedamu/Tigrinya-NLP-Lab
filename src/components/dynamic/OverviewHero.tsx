@@ -157,8 +157,8 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <button onClick={() => onNavigate('projects')} className={primaryBtn}>
-            Open the Lab <ArrowRight className="w-4 h-4" />
+          <button onClick={() => onNavigate('projects')} className={`row-hover ${primaryBtn}`}>
+            Open the Lab <ArrowRight className="row-arrow w-4 h-4" />
           </button>
           <button onClick={() => onNavigate('corpus')} className={ghostBtn}>
             <Database className="w-4 h-4" /> Browse the Sample Corpus

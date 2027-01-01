@@ -1,0 +1,27 @@
+# Asfaw Gedamu
+
+> Portfolio, interactive Tigrinya Dialect Identification Lab, résumé, open-source code explorer, and newsletter by Asfaw Gedamu Haileslasie — Information Systems & Information Security Training Expert (Ethio Telecom, Tech Horizon Center of Excellence), ML Practitioner, and Backend Engineer based in Addis Ababa, Ethiopia.
+
+## Key Facts
+- 19+ years at Ethio Telecom; trained 500+ professionals in AI, machine learning, cybersecurity, and FinTech.
+- Education: MSc in Information Science (Addis Ababa University), BSc in Computer Science, BA in Journalism and Communications.
+- Primary Research: Tigrinya Dialect Identification (TDI) — first annotated corpus (2,964 sentences) classifying text into three linguistically defined varieties: Variety Z (Standard, ዝ-/ዘ-), Variety L (Enderta/Mekelle, ል-/ለ-), and Variety D (Rayya, ድ-/ደ-).
+- Paper Results vs Deployed Demo: Character-level CNN reached 92.98% accuracy in the published paper (OpenReview: https://openreview.net/forum?id=kiG8qiUFm2u). The live in-browser demo runs a privacy-preserving character n-gram TF-IDF (1–4) + logistic regression model (93.7% accuracy on 1,899 held-out sentences) alongside a Stage 1 Amharic/non-Tigrinya language gate.
+
+## Primary Pages
+- [Home](https://asfawgedamu.github.io/): Overview, interactive dialect quick-compare, and featured research summary.
+- [Tigrinya Dialect Lab](https://asfawgedamu.github.io/projects): Interactive in-browser Ge'ez dialect classifier with Amharic refusal gate and verified samples.
+- [Sample Corpus](https://asfawgedamu.github.io/projects/corpus): 52 aligned parallel thematic texts across Varieties Z, L, and D with CSV/JSON export.
+- [NLP Benchmarks & Fidel Explorer](https://asfawgedamu.github.io/projects/benchmarks): Ge'ez Fidel matrix, morphological rules, and model benchmark comparisons.
+- [Résumé](https://asfawgedamu.github.io/resume): Full career experience, skills, education, and printable PDF layout.
+- [Code](https://asfawgedamu.github.io/code): Live GitHub repository explorer.
+- [Newsletter — The Enabler's Journal](https://asfawgedamu.github.io/newsletter): Essays and research notes on NLP, engineering, and learning.
+- [Contact](https://asfawgedamu.github.io/contact): Collaboration and training enquiries.
+
+## Research & Profiles
+- Paper (OpenReview Forum): https://openreview.net/forum?id=kiG8qiUFm2u
+- Paper (PDF): https://openreview.net/pdf?id=kiG8qiUFm2u
+- GitHub: https://github.com/asfawgedamu
+- LinkedIn: https://linkedin.com/in/asfawgedamu
+- X: https://x.com/asfawgedamu
+- Topmate: https://topmate.io/asfawgedamu

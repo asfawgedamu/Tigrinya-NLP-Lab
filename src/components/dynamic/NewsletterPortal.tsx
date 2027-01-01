@@ -509,7 +509,7 @@ export const NewsletterPortal: React.FC = () => {
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {paginatedArticles.map((art) => (
-                <article key={art.id} className={`p-6 rounded-2xl border space-y-4 flex flex-col justify-between transition-all hover:shadow-md ${card}`}>
+                <article key={art.id} className={`row-hover p-6 rounded-2xl border space-y-4 flex flex-col justify-between transition-all hover:shadow-md ${card}`}>
                   <div className="space-y-3">
                     {art.imageUrl && (
                       <div className="w-full h-44 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800 border border-inherit mb-3">
@@ -577,7 +577,7 @@ export const NewsletterPortal: React.FC = () => {
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-rose-600 text-white hover:bg-rose-700 transition cursor-pointer"
                       >
                         <span>Read Issue</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <ArrowRight className="row-arrow w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>

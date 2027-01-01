@@ -68,6 +68,64 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  // Keep SEO metadata, OpenGraph/Twitter tags, and canonical URL synced per route
+  useEffect(() => {
+    const metaByRoute: Record<string, { title: string; description: string }> = {
+      '/': {
+        title: 'Asfaw Gedamu – Tigrinya NLP, Backend & Enterprise Training',
+        description: "Explore Asfaw Gedamu's Tigrinya Dialect Identification Lab (92.98% Char-CNN benchmark), FastAPI backend work, code, newsletter, and 19+ years of training.",
+      },
+      '/projects': {
+        title: 'Tigrinya Dialect Lab & Research | Asfaw Gedamu',
+        description: 'Classify Tigrinya Ge’ez text into Varieties Z, L, or D right in your browser with an Amharic language gate, verified samples, and research benchmarks.',
+      },
+      '/projects/corpus': {
+        title: 'Tigrinya Parallel Sample Corpus | Asfaw Gedamu',
+        description: 'Browse, compare, and export 52 aligned thematic Tigrinya texts across Variety Z (Standard), Variety L (Enderta/Mekelle), and Variety D (Rayya).',
+      },
+      '/projects/benchmarks': {
+        title: 'NLP Benchmarks & Ge’ez Fidel Explorer | Asfaw Gedamu',
+        description: 'Inspect the Ge’ez Fidel matrix, morphological rules, and published Tigrinya Dialect Identification benchmarks achieving 92.98% Char-CNN accuracy.',
+      },
+      '/resume': {
+        title: 'Résumé & Experience | Asfaw Gedamu',
+        description: '19+ years in telecom, enterprise technical training for 500+ professionals, backend engineering, databases, and low-resource NLP research.',
+      },
+      '/code': {
+        title: 'GitHub Code & Repositories | Asfaw Gedamu',
+        description: 'Explore Asfaw Gedamu’s public GitHub repositories spanning Tigrinya NLP, FastAPI architecture, database administration, and open-source tools.',
+      },
+      '/newsletter': {
+        title: "The Enabler's Journal – Newsletter | Asfaw Gedamu",
+        description: 'Essays, research notes, and experiments on African-language NLP, engineering capability, learning, and building agency.',
+      },
+      '/contact': {
+        title: 'Contact | Asfaw Gedamu',
+        description: 'Reach Asfaw Gedamu for Tigrinya NLP research collaboration, backend engineering, and enterprise technical training partnerships.',
+      },
+      '/login': {
+        title: 'Sign In | Asfaw Gedamu',
+        description: 'Sign in to participate in dialect feedback moderation and newsletter administration.',
+      },
+    };
+    const path = toPath(activeTab, projectsSubView);
+    const meta = metaByRoute[path] ?? metaByRoute['/'];
+    const canonicalUrl = `${window.location.origin}${path}`;
+
+    document.title = meta.title;
+    const setMeta = (selector: string, attr: string, value: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute(attr, value);
+    };
+    setMeta('meta[name="description"]', 'content', meta.description);
+    setMeta('meta[property="og:title"]', 'content', meta.title);
+    setMeta('meta[property="og:description"]', 'content', meta.description);
+    setMeta('meta[property="og:url"]', 'content', canonicalUrl);
+    setMeta('meta[name="twitter:title"]', 'content', meta.title);
+    setMeta('meta[name="twitter:description"]', 'content', meta.description);
+    setMeta('link[rel="canonical"]', 'href', canonicalUrl);
+  }, [activeTab, projectsSubView]);
+
   // Bandwidth-friendly idle prefetch: only prefetch ProjectsPage when not in Save-Data mode
   // (hover/focus prefetching in Navbar loads the remaining views on intent)
   useEffect(() => {

@@ -117,7 +117,7 @@ export const AUDIT_METRICS = {
     },
     {
       title: 'Printable CV Ready',
-      desc: 'cv.html formats cleanly for browser printing or saving as PDF without headers, badges, or clutter.',
+      desc: 'The Resume page includes a print-ready layout for saving directly as PDF without headers or clutter.',
       urgency: 'medium'
     }
   ]
@@ -349,7 +349,7 @@ export const TECH_SKILLS: TechItem[] = [
     years: '5+ yrs',
     badgeSlug: 'PyTorch-EE4C2C',
     featuredIn: ['Tigrinya-Dialect-Identification'],
-    proofLink: 'work.html#tigrinya',
+    proofLink: '/projects',
     description: 'Python, PyTorch, Pandas, NumPy. Character-level CNNs, dataset construction, low-resource languages.'
   },
   {
@@ -359,7 +359,7 @@ export const TECH_SKILLS: TechItem[] = [
     years: '6+ yrs',
     badgeSlug: 'FastAPI-009688',
     featuredIn: ['api-design-fundamentals'],
-    proofLink: 'work.html#api-series',
+    proofLink: '/projects',
     description: 'Python 3.11, FastAPI, SQLAlchemy, Pydantic v2, JWT and API keys, API versioning, CORS, pagination, Pytest with HTTPX.'
   },
   {
@@ -369,7 +369,7 @@ export const TECH_SKILLS: TechItem[] = [
     years: '19+ yrs',
     badgeSlug: 'SQL-003B57',
     featuredIn: ['database'],
-    proofLink: 'work.html#database-ref',
+    proofLink: '/projects',
     description: 'SQL across SQL Server, Oracle, MySQL, PostgreSQL and SQLite, including DBA monitoring.'
   },
   {
@@ -379,7 +379,7 @@ export const TECH_SKILLS: TechItem[] = [
     years: '10+ yrs',
     badgeSlug: 'Security-Red_Hat-EE0000',
     featuredIn: ['Tech Horizon Training Role'],
-    proofLink: 'resume.html#experience',
+    proofLink: '/resume',
     description: 'Information security training, cybersecurity upskilling, Linux administration (RHEL and Ubuntu).'
   },
   {
@@ -389,7 +389,7 @@ export const TECH_SKILLS: TechItem[] = [
     years: '6+ yrs',
     badgeSlug: 'Tech_Strategy-4B0082',
     featuredIn: ['Tech Horizon Center of Excellence', 'api-design-fundamentals'],
-    proofLink: 'resume.html#experience',
+    proofLink: '/resume',
     description: 'Curriculum design, hands-on lab facilitation, technical writing, enterprise capability building (500+ engineers upskilled).'
   },
   {
@@ -399,7 +399,7 @@ export const TECH_SKILLS: TechItem[] = [
     years: '10+ yrs',
     badgeSlug: 'Tools-Git_Docker-2496ED',
     featuredIn: ['Development Workflow'],
-    proofLink: 'code.html',
+    proofLink: '/code',
     description: 'Git and GitHub, Docker, VS Code.'
   }
 ];
