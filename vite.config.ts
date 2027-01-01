@@ -22,9 +22,9 @@ const CSP = [
 ].join('; ');
 
 // SHA-256 of the deployed model files. The browser re-computes them after download and refuses mismatching files.
-const modelFile = path.join(__dirname, 'public', 'models', 'tdi_model.json');
+const modelFile = path.join(import.meta.dirname, 'public', 'models', 'tdi_model.json');
 const TDI_MODEL_SHA256 = fs.existsSync(modelFile) ? crypto.createHash('sha256').update(fs.readFileSync(modelFile)).digest('hex') : '';
-const gateFile = path.join(__dirname, 'public', 'models', 'language_gate.json');
+const gateFile = path.join(import.meta.dirname, 'public', 'models', 'language_gate.json');
 const LANG_GATE_SHA256 = fs.existsSync(gateFile) ? crypto.createHash('sha256').update(fs.readFileSync(gateFile)).digest('hex') : '';
 
 export default defineConfig({
@@ -48,13 +48,13 @@ export default defineConfig({
       name: 'exclude-aistudio-uploads',
       apply: 'build',
       closeBundle() {
-        const uploadsDir = path.join(__dirname, 'dist', 'assets', 'aistudio');
+        const uploadsDir = path.join(import.meta.dirname, 'dist', 'assets', 'aistudio');
         if (fs.existsSync(uploadsDir)) {
           fs.rmSync(uploadsDir, { recursive: true, force: true });
         }
       },
     },
   ],
-  resolve: { alias: { '@': path.resolve(__dirname, '.') } },
+  resolve: { alias: { '@': path.resolve(import.meta.dirname, '.') } },
   server: { port: 3000, host: '0.0.0.0' },
 });
