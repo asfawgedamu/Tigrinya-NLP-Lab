@@ -342,30 +342,30 @@ export const LiveGitHubExplorer: React.FC = () => {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-10">
       
       {/* Header Banner */}
-      <div className={`p-6 sm:p-8 rounded-2xl border transition-colors ${
+      <div className={`p-6 sm:p-8 rounded-2xl border transition-colors min-w-0 overflow-hidden ${
         isDark ? 'bg-slate-900/80 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900 shadow-xs'
       }`}>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className={`flex items-center gap-2 text-xs font-mono mb-2 ${
+        <div className="flex flex-wrap items-center justify-between gap-4 min-w-0">
+          <div className="min-w-0 flex-1">
+            <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono mb-2 ${
               isDark ? 'text-rose-400' : 'text-[#0A66C2]'
             }`}>
-              <GitBranch className="w-4 h-4" />
+              <GitBranch className="w-4 h-4 shrink-0" />
               <span>GitHub</span>
               <span className="text-slate-400">·</span>
-              <span>@asfawgedamu ({repos.filter((r) => !r.fork).length} main repositories)</span>
+              <span className="break-words">@asfawgedamu ({repos.filter((r) => !r.fork).length} main repositories)</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight break-words">
               GitHub Repositories
             </h1>
-            <p className={`mt-2 text-sm sm:text-base max-w-3xl leading-relaxed ${
+            <p className={`mt-2 text-sm sm:text-base leading-relaxed break-words ${
               isDark ? 'text-slate-300' : 'text-slate-600'
             }`}>
               Real-time exploration of public repositories, NLP experiments, backend architectures, 
               and database tools. Filter by language, topic, or clone directly.
             </p>
             {offline && (
-              <p className={`mt-2 inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded border ${
+              <p className={`mt-2 inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded border max-w-full break-words ${
                 isDark ? 'border-amber-500/40 bg-amber-500/10 text-amber-300' : 'border-amber-400 bg-amber-50 text-amber-800'
               }`}>
                 Showing cached snapshot (GitHub API unavailable or rate-limited)

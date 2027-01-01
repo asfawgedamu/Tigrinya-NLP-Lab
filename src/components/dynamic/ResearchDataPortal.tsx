@@ -142,9 +142,9 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
           ? 'bg-slate-900/80 border-slate-800 text-[#E6ECE8]' 
           : 'bg-[#F2F5F0] border-[#C5CEC8] text-[#17262A]'
       }`}>
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-mono">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 min-w-0">
+          <div className="space-y-2 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono">
               <span className="px-2 py-0.5 rounded-[4px] bg-rose-400 text-white font-bold">
                 Sample Corpus
               </span>
@@ -156,10 +156,10 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
                 OpenReview: kiG8qiUFm2u
               </span>
             </div>
-            <h2 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight">
+            <h2 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight break-words">
               Tigrinya Sample Corpus
             </h2>
-            <p className={`text-sm sm:text-base max-w-3xl leading-relaxed ${
+            <p className={`text-sm sm:text-base leading-relaxed break-words ${
               isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'
             }`}>
               Browse, inspect, and download the complete 3-way parallel annotated Tigrinya dialect dataset. 
@@ -542,7 +542,7 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
             <h3 className="font-serif text-xl font-semibold mb-1">
               Systematic Morpho-Syntactic Dialect Transformations
             </h3>
-            <p className={`text-xs max-w-2xl leading-relaxed ${isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}`}>
+            <p className={`text-xs leading-relaxed break-words ${isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}`}>
               Derived directly from the comparative analysis of the 52 parallel texts. These rules govern 
               phonological shift, verbal inflection, and clitic substitution across the 3 varieties.
             </p>
@@ -643,13 +643,13 @@ export const ResearchDataPortal: React.FC<ResearchDataPortalProps> = ({ onSendTo
             <h4 className="font-serif text-lg font-semibold">
               Aligned Machine Learning Corpora & Formats
             </h4>
-            <p className={`text-xs max-w-2xl leading-relaxed ${isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}`}>
+            <p className={`text-xs leading-relaxed break-words ${isDark ? 'text-[#9DB0AE]' : 'text-[#516064]'}`}>
               Formatted for direct input into character-level CNNs, transformers (BERT/RoBERTa), 
               or sequence-to-sequence dialect translation models.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              <div className={`p-4 rounded-[4px] border flex items-center justify-between ${
+              <div className={`p-4 rounded-[4px] border flex flex-wrap items-center justify-between gap-3 min-w-0 ${
                 isDark ? 'bg-slate-950 border-slate-800' : 'bg-[#F2F5F0] border-[#C5CEC8]'
               }`}>
                 <div>

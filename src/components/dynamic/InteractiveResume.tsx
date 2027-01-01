@@ -20,18 +20,18 @@ export const InteractiveResume: React.FC = () => {
   };
 
   return (
-    <div className={isDark ? "max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-10 text-slate-100" : "max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-10 text-slate-900"}>
+    <div className={isDark ? "max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-10 text-slate-100 min-w-0" : "max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-10 text-slate-900 min-w-0"}>
       
       {/* Header & Print Bar */}
-      <div className={isDark ? "p-6 sm:p-8 rounded-2xl border border-slate-800 bg-slate-900/80 backdrop-blur-xl flex flex-wrap items-center justify-between gap-4 shadow-xl" : "p-6 sm:p-8 rounded-2xl border border-slate-300 bg-white backdrop-blur-xl flex flex-wrap items-center justify-between gap-4 shadow-xl"}>
-        <div>
-          <div className={isDark ? "text-xs font-mono mb-1 text-rose-400 tracking-wider uppercase" : "text-xs font-mono mb-1 text-rose-700 tracking-wider uppercase"}>
+      <div className={isDark ? "p-6 sm:p-8 rounded-2xl border border-slate-800 bg-slate-900/80 backdrop-blur-xl flex flex-wrap items-center justify-between gap-4 shadow-xl min-w-0" : "p-6 sm:p-8 rounded-2xl border border-slate-300 bg-white backdrop-blur-xl flex flex-wrap items-center justify-between gap-4 shadow-xl min-w-0"}>
+        <div className="min-w-0 flex-1">
+          <div className={isDark ? "text-xs font-mono mb-1 text-rose-400 tracking-wider uppercase break-words" : "text-xs font-mono mb-1 text-rose-700 tracking-wider uppercase break-words"}>
             Curriculum Vitae & Technical Experience
           </div>
-          <h1 className={isDark ? "text-3xl sm:text-4xl font-extrabold tracking-tight text-white" : "text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900"}>
+          <h1 className={isDark ? "text-3xl sm:text-4xl font-extrabold tracking-tight text-white break-words" : "text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 break-words"}>
             {USER_INFO.name}
           </h1>
-          <p className={isDark ? "text-sm sm:text-base mt-1 max-w-2xl font-medium text-slate-300" : "text-sm sm:text-base mt-1 max-w-2xl font-medium text-slate-700"}>
+          <p className={isDark ? "text-sm sm:text-base mt-1 font-medium text-slate-300 break-words" : "text-sm sm:text-base mt-1 font-medium text-slate-700 break-words"}>
             {USER_INFO.role}
           </p>
         </div>

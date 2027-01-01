@@ -68,7 +68,7 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
 
         {/* Interactive Quick-Compare Widget */}
         <div className={`p-4 sm:p-5 rounded-xl border space-y-3 ${isDark ? 'bg-slate-950 border-slate-700' : 'bg-slate-50 border-slate-300'}`}>
-          <div className="flex items-center justify-between text-xs font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-mono">
             <span className="font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Interactive Dialect Quick-Compare</span>
             <span className="opacity-70">Click to preview morphological shift</span>
           </div>
@@ -111,11 +111,11 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
       </section>
 
       {/* Flagship research */}
-      <section className={`p-5 sm:p-8 rounded-2xl border space-y-6 ${card}`}>
-        <div className="space-y-2 max-w-3xl">
+      <section className={`p-5 sm:p-8 rounded-2xl border space-y-6 min-w-0 overflow-hidden ${card}`}>
+        <div className="space-y-2 min-w-0">
           <p className={`text-xs font-mono font-semibold uppercase tracking-widest ${accent}`}>Featured research</p>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold">Tigrinya Dialect Identification</h2>
-          <p className={`leading-relaxed ${muted}`}>
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold break-words">Tigrinya Dialect Identification</h2>
+          <p className={`leading-relaxed break-words ${muted}`}>
             Tigrinya varieties are defined by their linguistic markers, not by where people live. The study groups them as
             Z, L and D, built the first annotated dataset for the task, and compared classical and deep learning models.
             Character-level CNNs reached {USER_INFO.stats.accuracyNlp} accuracy in the paper; the interactive lab runs a fast,

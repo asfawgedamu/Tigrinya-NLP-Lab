@@ -259,26 +259,26 @@ export const TigrinyaNlpExplorer: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8 min-w-0">
       
       {/* Header Banner */}
-      <div className={`p-6 sm:p-8 rounded-2xl border transition-colors ${
+      <div className={`p-6 sm:p-8 rounded-2xl border transition-colors min-w-0 overflow-hidden ${
         isDark ? 'bg-slate-900/80 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900 shadow-xs'
       }`}>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className={`flex items-center gap-2 text-xs font-mono ${
+        <div className="flex flex-wrap items-center justify-between gap-4 min-w-0">
+          <div className="space-y-2 min-w-0 flex-1">
+            <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono ${
               isDark ? 'text-teal-400' : 'text-[#0A66C2]'
             }`}>
-              <Brain className="w-4 h-4" />
+              <Brain className="w-4 h-4 shrink-0" />
               <span>Applied Low-Resource NLP Research</span>
               <span className="text-slate-400">·</span>
               <span>OpenReview: kiG8qiUFm2u</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight break-words">
               Tigrinya Dialect Identification (TDI)
             </h1>
-            <p className={`text-sm sm:text-base max-w-3xl leading-relaxed ${
+            <p className={`text-sm sm:text-base leading-relaxed break-words ${
               isDark ? 'text-slate-300' : 'text-slate-600'
             }`}>
               First systematic annotated corpus (2,964 sentences), linguistic taxonomy, and deep learning benchmark 

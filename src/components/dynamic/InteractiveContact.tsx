@@ -60,7 +60,7 @@ export const InteractiveContact: React.FC = () => {
   };
 
   return (
-    <div className={`max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+    <div className={`max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8 min-w-0 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
       
       {/* Top Hero Badges Bar */}
       <div className="pb-2">
@@ -68,18 +68,18 @@ export const InteractiveContact: React.FC = () => {
       </div>
 
       {/* Main Section Card */}
-      <section className={`p-6 sm:p-10 rounded-2xl border backdrop-blur-xl space-y-6 shadow-2xl transition-colors ${
+      <section className={`p-6 sm:p-10 rounded-2xl border backdrop-blur-xl space-y-6 shadow-2xl transition-colors min-w-0 overflow-hidden ${
         isDark ? 'border-slate-800 bg-slate-900/80 text-white' : 'border-slate-300 bg-white text-slate-900'
       }`}>
-        <div>
+        <div className="min-w-0">
           <div className="text-xs font-mono mb-1 text-rose-400 uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-rose-400" />
+            <Sparkles className="w-3.5 h-3.5 text-rose-400 shrink-0" />
             <span>Direct Communication Channel</span>
           </div>
-          <h1 className={`font-serif text-3xl sm:text-4xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          <h1 className={`font-serif text-3xl sm:text-4xl font-extrabold tracking-tight break-words ${isDark ? 'text-white' : 'text-slate-900'}`}>
             Get in touch
           </h1>
-          <p className={`mt-2 text-sm sm:text-base max-w-2xl leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+          <p className={`mt-2 text-sm sm:text-base leading-relaxed break-words ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
             LinkedIn is the fastest way to reach me. The form below works directly for research collaboration on African-language NLP technology and enterprise training partnerships.
           </p>
         </div>

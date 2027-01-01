@@ -372,19 +372,19 @@ export const NewsletterPortal: React.FC = () => {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10 min-w-0">
       
       {/* Header & Subscribe Banner */}
-      <section className={`p-6 sm:p-10 rounded-2xl border space-y-6 ${card} text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-8`}>
-        <div className="space-y-3 max-w-2xl">
-          <div className="text-xs font-mono uppercase tracking-wider font-semibold text-rose-600 dark:text-rose-400">
+      <section className={`p-6 sm:p-10 rounded-2xl border ${card} text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-8 min-w-0 overflow-hidden`}>
+        <div className="space-y-3 min-w-0 flex-1 w-full">
+          <div className="text-xs font-mono uppercase tracking-wider font-semibold text-rose-600 dark:text-rose-400 break-words">
             OFFICIAL NEWSLETTER &amp; RESEARCH NOTES
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-extrabold tracking-tight">
+          <h1 className="font-serif text-3xl sm:text-4xl font-extrabold tracking-tight break-words">
             The Enabler&apos;s Journal
           </h1>
-          <p className={`text-sm sm:text-base leading-relaxed ${muted}`}>
+          <p className={`text-sm sm:text-base leading-relaxed break-words ${muted}`}>
             Ideas, experiments, and reflections on learning, technology, human capability, and building agency.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-2">
             {isAdmin && (
               <button
                 onClick={() => handleOpenPublish()}
@@ -394,14 +394,14 @@ export const NewsletterPortal: React.FC = () => {
               </button>
             )}
             <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-mono text-xs">
-              <Users className="w-3.5 h-3.5" />
+              <Users className="w-3.5 h-3.5 shrink-0" />
               <span>{activeSubCount} Active Subscribers</span>
             </div>
           </div>
         </div>
 
         {/* Subscribe Box */}
-        <div className={`w-full sm:w-80 p-5 rounded-xl border space-y-3 ${isDark ? 'bg-slate-950 border-slate-700' : 'bg-slate-50 border-slate-300'}`}>
+        <div className={`w-full sm:w-80 shrink-0 min-w-0 p-5 rounded-xl border space-y-3 ${isDark ? 'bg-slate-950 border-slate-700' : 'bg-slate-50 border-slate-300'}`}>
           <div className="font-serif font-bold text-base">Subscribe to The Enabler&apos;s Journal</div>
           <p className={`text-xs ${faint}`}>Join engineers, researchers, and learners receiving each new publication directly in your inbox.</p>
 
