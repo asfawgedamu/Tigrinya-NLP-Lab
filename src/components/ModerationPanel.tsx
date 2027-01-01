@@ -34,7 +34,7 @@ export const ModerationPanel: React.FC<Props> = ({ isDark, reports, loadError })
           <p className={`font-mono text-xs ${muted}`}>Checking access…</p>
         ) : user ? (
           <div className="space-y-3">
-            <p className="font-mono text-xs text-rose-500 break-words">{user.email} is not the admin account.</p>
+            <p className="font-mono text-xs text-rose-500 break-words">This account does not have moderation access.</p>
             <button type="button" onClick={logOut} className="w-full py-2.5 rounded-[4px] border border-rose-400/40 text-rose-500 hover:bg-rose-500/10 font-mono text-xs transition cursor-pointer">Sign out and try another account</button>
           </div>
         ) : (

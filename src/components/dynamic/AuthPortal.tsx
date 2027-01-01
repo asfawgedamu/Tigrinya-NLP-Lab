@@ -8,7 +8,7 @@ import {
   sendPasswordResetEmail, EmailAuthProvider, reauthenticateWithCredential, updatePassword
 } from 'firebase/auth';
 import { auth } from '../../lib/firebase';
-import { CheckCircle2, AlertCircle, LogOut, KeyRound, Lock } from 'lucide-react';
+import { CheckCircle2, AlertCircle, LogOut, KeyRound, ShieldCheck, ExternalLink } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 interface UserProfile {
@@ -38,7 +38,8 @@ export const AuthPortal: React.FC = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [changingPass, setChangingPass] = useState(false);
-  const [passMsg, setPassMsg] = useState<string | null>(null);
+  const [sendingReset, setSendingReset] = useState(false);
+  const [passStatus, setPassStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   React.useEffect(() => {
     if (user) {
@@ -49,21 +50,21 @@ export const AuthPortal: React.FC = () => {
             setProfile(snap.data() as UserProfile);
           } else {
             setProfile({
-              fullName: user.displayName || 'Community Member',
+              fullName: user.displayName || 'Member',
               email: user.email || '',
-              title: 'Subscriber & Reader',
+              title: 'Member',
               company: 'Community',
-              role: user.email === 'asfawg@gmail.com' ? 'admin' : 'user',
+              role: 'user',
               createdAtMs: Date.now(),
             });
           }
         } catch {
           setProfile({
-            fullName: user.displayName || 'Community Member',
+            fullName: user.displayName || 'Member',
             email: user.email || '',
-            title: 'Subscriber & Reader',
+            title: 'Member',
             company: 'Community',
-            role: user.email === 'asfawg@gmail.com' ? 'admin' : 'user',
+            role: 'user',
             createdAtMs: Date.now(),
           });
         }
@@ -97,8 +98,12 @@ export const AuthPortal: React.FC = () => {
       return;
     }
 
-    if (!email.trim() || !password.trim()) {
-      setErrorMsg('Please enter both email/username and password.');
+    if (!email.trim() || !email.includes('@')) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
+    if (!password.trim()) {
+      setErrorMsg('Please enter your password.');
       return;
     }
     if (mode === 'signup' && !fullName.trim()) {
@@ -115,7 +120,7 @@ export const AuthPortal: React.FC = () => {
           email: email.trim().toLowerCase(),
           title: 'Subscriber & Reader',
           company: 'Independent',
-          role: email.trim().toLowerCase() === 'asfawg@gmail.com' ? 'admin' : 'user',
+          role: 'user',
           createdAtMs: Date.now(),
         };
         await setDoc(doc(db, 'users', cred.user.uid), { ...prof, createdAt: serverTimestamp() });
@@ -151,7 +156,7 @@ export const AuthPortal: React.FC = () => {
           email: u.email || '',
           title: 'Google Authenticated Member',
           company: 'Google Community',
-          role: u.email === 'asfawg@gmail.com' ? 'admin' : 'user',
+          role: 'user',
           createdAtMs: Date.now(),
         };
         await setDoc(docRef, { ...prof, createdAt: serverTimestamp() });
@@ -167,17 +172,17 @@ export const AuthPortal: React.FC = () => {
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    setPassMsg(null);
+    setPassStatus(null);
     if (!currentPassword || !newPassword || !confirmNewPassword) {
-      setPassMsg('Please fill in all password fields.');
+      setPassStatus({ type: 'error', text: 'Please fill in all password fields.' });
       return;
     }
     if (newPassword !== confirmNewPassword) {
-      setPassMsg('New passwords do not match.');
+      setPassStatus({ type: 'error', text: 'New passwords do not match.' });
       return;
     }
     if (newPassword.length < 6) {
-      setPassMsg('New password must be at least 6 characters long.');
+      setPassStatus({ type: 'error', text: 'New password must be at least 6 characters long.' });
       return;
     }
     if (!user || !user.email) return;
@@ -187,109 +192,206 @@ export const AuthPortal: React.FC = () => {
       const credential = EmailAuthProvider.credential(user.email, currentPassword);
       await reauthenticateWithCredential(user, credential);
       await updatePassword(user, newPassword);
-      setPassMsg('Password successfully updated.');
+      setPassStatus({ type: 'success', text: 'Password successfully updated.' });
       setCurrentPassword('');
       setNewPassword('');
       setConfirmNewPassword('');
     } catch (err) {
-      setPassMsg(describeFirebaseError(err));
+      setPassStatus({ type: 'error', text: describeFirebaseError(err) });
     } finally {
       setChangingPass(false);
     }
   };
 
+  const handleSendResetEmail = async () => {
+    if (!user?.email) return;
+    setPassStatus(null);
+    setSendingReset(true);
+    try {
+      await sendPasswordResetEmail(auth, user.email);
+      setPassStatus({
+        type: 'success',
+        text: `Password reset instructions have been sent to ${user.email}.`,
+      });
+    } catch (err) {
+      setPassStatus({ type: 'error', text: describeFirebaseError(err) });
+    } finally {
+      setSendingReset(false);
+    }
+  };
+
   const cardBg = isDark ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-300 shadow-sm text-slate-900';
   const subtitleColor = isDark ? 'text-slate-400' : 'text-slate-600';
+  const dividerClass = isDark ? 'border-slate-800' : 'border-slate-200';
+  const inputClass = `w-full px-3 py-2.5 rounded-lg border text-sm font-sans focus:outline-none focus:ring-2 focus:ring-rose-500 ${
+    isDark ? 'bg-slate-950 border-slate-700 text-white placeholder:text-slate-500' : 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400'
+  }`;
+  const linkAccent = isDark ? 'text-rose-400' : 'text-rose-700';
 
   if (user && profile) {
+    const hasPasswordProvider = user.providerData.some((p) => p.providerId === 'password');
+    const hasGoogleProvider = user.providerData.some((p) => p.providerId === 'google.com');
+
     return (
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12 space-y-8">
-        <div className={`p-8 rounded-2xl border shadow-xl ${cardBg} space-y-6`}>
-          <div className="flex flex-col sm:flex-row items-center gap-6 border-b pb-6 border-inherit">
+        <div className={`p-6 sm:p-8 rounded-2xl border shadow-xl ${cardBg} space-y-6`}>
+          <div className={`flex flex-col sm:flex-row items-center gap-6 border-b pb-6 ${dividerClass}`}>
             <div className="w-20 h-20 rounded-full bg-rose-600 text-white font-serif text-2xl font-bold flex items-center justify-center shrink-0 shadow-md">
-              {profile.fullName.charAt(0).toUpperCase()}
+              {(profile.fullName || user.email || 'U').charAt(0).toUpperCase()}
             </div>
-            <div className="space-y-2 text-center sm:text-left flex-1">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-bold">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Authenticated Session Active</span>
+            <div className="space-y-2 text-center sm:text-left flex-1 min-w-0">
+              <div
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold ${
+                  isDark ? 'bg-emerald-500/15 text-emerald-300' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                }`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Signed In</span>
               </div>
-              <h1 className="font-serif text-2xl font-extrabold">{profile.fullName}</h1>
-              <p className={`text-xs sm:text-sm ${subtitleColor}`}>
-                {profile.email} · <span className="font-bold text-rose-600 dark:text-rose-400">{profile.role === 'admin' ? 'Administrator' : 'Community Member'}</span>
-              </p>
+              <h1 className="font-serif text-2xl font-extrabold break-words">{profile.fullName}</h1>
+              <p className={`text-xs sm:text-sm break-all ${subtitleColor}`}>{profile.email}</p>
             </div>
             <button
+              type="button"
               onClick={() => logOut()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-mono font-bold transition cursor-pointer"
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border text-xs font-mono font-bold transition cursor-pointer shrink-0 ${
+                isDark
+                  ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-100'
+                  : 'border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-900'
+              }`}
             >
-              <LogOut className="w-4 h-4 text-rose-500" />
+              <LogOut className="w-4 h-4 text-rose-500 shrink-0" />
               <span>Sign Out</span>
             </button>
           </div>
 
-          {/* Change Password Section */}
-          <div className="space-y-4 pt-2">
-            <div className="font-serif font-bold text-base flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-rose-500" />
-              <span>Change Password</span>
-            </div>
-
-            <form onSubmit={handleChangePassword} className="space-y-3">
-              <div className="space-y-1">
-                <label htmlFor="auth-current-password" className="text-xs font-mono font-semibold">Current Password</label>
-                <input
-                  id="auth-current-password"
-                  type="password"
-                  required
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  className={`w-full p-2.5 rounded-lg border text-xs font-mono ${isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label htmlFor="auth-new-password" className="text-xs font-mono font-semibold">New Password</label>
-                  <input
-                    id="auth-new-password"
-                    type="password"
-                    required
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className={`w-full p-2.5 rounded-lg border text-xs font-mono ${isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
-                  />
+          {/* Account Security Section */}
+          {hasPasswordProvider ? (
+            <div className="space-y-4 pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-serif font-bold text-base flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-rose-500" />
+                  <span>Change Password</span>
                 </div>
-                <div className="space-y-1">
-                  <label htmlFor="auth-confirm-password" className="text-xs font-mono font-semibold">Confirm New Password</label>
-                  <input
-                    id="auth-confirm-password"
-                    type="password"
-                    required
-                    value={confirmNewPassword}
-                    onChange={(e) => setConfirmNewPassword(e.target.value)}
-                    className={`w-full p-2.5 rounded-lg border text-xs font-mono ${isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'}`}
-                  />
-                </div>
-              </div>
-
-              {passMsg && (
-                <div className={`p-3 rounded-lg text-xs font-mono ${passMsg.includes('success') ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400'}`}>
-                  {passMsg}
-                </div>
-              )}
-
-              <div className="pt-2 flex justify-end">
                 <button
-                  type="submit"
-                  disabled={changingPass}
-                  className="px-5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white font-mono text-xs font-bold transition cursor-pointer"
+                  type="button"
+                  onClick={handleSendResetEmail}
+                  disabled={sendingReset}
+                  className={`text-xs font-mono hover:underline cursor-pointer disabled:opacity-50 ${linkAccent}`}
                 >
-                  {changingPass ? 'Updating…' : 'Update Password'}
+                  {sendingReset ? 'Sending reset link…' : 'Forgot current password?'}
                 </button>
               </div>
-            </form>
-          </div>
+
+              <form onSubmit={handleChangePassword} className="space-y-3">
+                <div className="space-y-1">
+                  <label htmlFor="auth-current-password" className="text-xs font-mono font-semibold">
+                    Current Password
+                  </label>
+                  <input
+                    id="auth-current-password"
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label htmlFor="auth-new-password" className="text-xs font-mono font-semibold">
+                      New Password
+                    </label>
+                    <input
+                      id="auth-new-password"
+                      type="password"
+                      required
+                      autoComplete="new-password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label htmlFor="auth-confirm-password" className="text-xs font-mono font-semibold">
+                      Confirm New Password
+                    </label>
+                    <input
+                      id="auth-confirm-password"
+                      type="password"
+                      required
+                      autoComplete="new-password"
+                      value={confirmNewPassword}
+                      onChange={(e) => setConfirmNewPassword(e.target.value)}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                {passStatus && (
+                  <div
+                    role="status"
+                    className={`p-3 rounded-lg text-xs font-mono border ${
+                      passStatus.type === 'success'
+                        ? isDark
+                          ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                          : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                        : isDark
+                          ? 'bg-red-500/15 border-red-500/30 text-red-300'
+                          : 'bg-red-50 border-red-200 text-red-800'
+                    }`}
+                  >
+                    {passStatus.text}
+                  </div>
+                )}
+
+                <div className="pt-2 flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={changingPass}
+                    className="px-5 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white font-mono text-xs font-bold transition cursor-pointer"
+                  >
+                    {changingPass ? 'Updating…' : 'Update Password'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          ) : (
+            <div
+              className={`p-4 sm:p-5 rounded-xl border space-y-3 ${
+                isDark ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                <div className="space-y-1.5 min-w-0">
+                  <p className="font-serif font-bold text-sm">
+                    {hasGoogleProvider ? 'Signed in with Google' : 'External Sign-In Active'}
+                  </p>
+                  <p className={`text-xs sm:text-sm leading-relaxed ${subtitleColor}`}>
+                    Your session is secured by your Google account (
+                    <span className="font-mono break-all">{user.email}</span>), so there is no separate website
+                    password to update here.
+                  </p>
+                </div>
+              </div>
+              {hasGoogleProvider && (
+                <div className="pl-8">
+                  <a
+                    href="https://myaccount.google.com/security"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex items-center gap-1.5 text-xs font-mono font-semibold hover:underline ${linkAccent}`}
+                  >
+                    <span>Manage Google Account security</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -334,14 +436,14 @@ export const AuthPortal: React.FC = () => {
 
           <div className="space-y-1.5">
             <label htmlFor="auth-email" className="block text-xs font-mono font-semibold">
-              Email address / username
+              Email address
             </label>
             <input
               id="auth-email"
-              type="text"
+              type="email"
               required
               autoComplete="email"
-              placeholder="Enter your email or username"
+              placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className={`w-full px-3.5 py-2.5 rounded-lg border text-sm font-sans focus:outline-none focus:ring-2 focus:ring-rose-500 ${
@@ -360,7 +462,7 @@ export const AuthPortal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => { setMode('forgot'); setErrorMsg(null); setSuccessMsg(null); }}
-                    className="text-[11px] font-mono text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                    className={`text-[11px] font-mono hover:underline cursor-pointer ${linkAccent}`}
                   >
                     Forgot password?
                   </button>
@@ -382,14 +484,24 @@ export const AuthPortal: React.FC = () => {
           )}
 
           {errorMsg && (
-            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-mono flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div
+              role="alert"
+              className={`p-3 rounded-lg border text-xs font-mono flex items-start gap-2 ${
+                isDark ? 'bg-red-500/15 border-red-500/30 text-red-300' : 'bg-red-50 border-red-200 text-red-800'
+              }`}
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-mono">
+            <div
+              role="status"
+              className={`p-3 rounded-lg border text-xs font-mono ${
+                isDark ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              }`}
+            >
               {successMsg}
             </div>
           )}
@@ -411,7 +523,7 @@ export const AuthPortal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => { setMode('signup'); setErrorMsg(null); setSuccessMsg(null); }}
-                className="text-rose-600 dark:text-rose-400 font-bold hover:underline cursor-pointer"
+                className={`font-bold hover:underline cursor-pointer ${linkAccent}`}
               >
                 Sign up here
               </button>
@@ -422,7 +534,7 @@ export const AuthPortal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => { setMode('login'); setErrorMsg(null); setSuccessMsg(null); }}
-                className="text-rose-600 dark:text-rose-400 font-bold hover:underline cursor-pointer"
+                className={`font-bold hover:underline cursor-pointer ${linkAccent}`}
               >
                 Login here
               </button>
@@ -432,7 +544,7 @@ export const AuthPortal: React.FC = () => {
 
         {/* Google Sign-in */}
         {mode !== 'forgot' && (
-          <div className="pt-2 border-t border-inherit">
+          <div className={`pt-4 border-t ${dividerClass}`}>
             <button
               type="button"
               onClick={handleGoogleAuth}

@@ -30,14 +30,15 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setUser(u);
       setChecking(true);
       try {
-        if (u.email === 'asfawg@gmail.com') {
+        const isVerifiedOwner = u.email === 'asfawg@gmail.com' && u.emailVerified;
+        if (isVerifiedOwner) {
           setIsAdmin(true);
         } else {
           await getDocs(query(collection(db, 'feedbackSubmissions'), limit(1)));
           setIsAdmin(true);
         }
       } catch {
-        setIsAdmin(u.email === 'asfawg@gmail.com');
+        setIsAdmin(false);
       } finally {
         setChecking(false);
       }

@@ -14,7 +14,8 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenCommandPalette }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { toggleTheme, isDark } = useTheme();
-  useAdmin();
+  const { user } = useAdmin();
+  const authLabel = user ? 'Account' : 'Login';
 
   const navLinks: Array<{ id: ActiveTab; label: string }> = [
     { id: 'home', label: 'Home' },
@@ -23,7 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenC
     { id: 'code', label: 'Code' },
     { id: 'blog', label: 'Newsletter' },
     { id: 'contact', label: 'Contact' },
-    { id: 'auth', label: 'Login' }
+    { id: 'auth', label: authLabel }
   ];
 
   const prefetchTab = (tab: ActiveTab) => {
@@ -140,7 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenC
                 activeTab === 'auth' ? 'bg-teal-600 text-white' : 'bg-rose-600 text-white'
               }`}
             >
-              Login
+              {authLabel}
             </button>
 
             <button

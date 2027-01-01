@@ -60,6 +60,27 @@ export function describeFirebaseError(error: unknown): string {
   if (code.includes('operation-not-allowed') || code.includes('admin-restricted-operation')) {
     return 'A sign-in method is not enabled in Firebase Authentication (Google for the owner, Anonymous for visitors).';
   }
+  if (code.includes('invalid-credential') || code.includes('wrong-password')) {
+    return 'Incorrect email or password. If you signed in with Google, use "Continue with Google" instead—or use "Forgot password?" to reset a password account.';
+  }
+  if (code.includes('user-not-found')) {
+    return 'No password account was found for that email. Try "Continue with Google" if you use Google sign-in.';
+  }
+  if (code.includes('invalid-email')) {
+    return 'Please enter a valid email address.';
+  }
+  if (code.includes('too-many-requests')) {
+    return 'Too many failed attempts. Please wait a few minutes and try again, or reset your password.';
+  }
+  if (code.includes('weak-password')) {
+    return 'Please choose a stronger password (at least 6 characters).';
+  }
+  if (code.includes('requires-recent-login')) {
+    return 'For security, please sign out and sign back in before changing your password.';
+  }
+  if (code.includes('email-already-in-use')) {
+    return 'That email is already registered. Try logging in or using "Continue with Google".';
+  }
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
 }
 
