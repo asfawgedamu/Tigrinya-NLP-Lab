@@ -1,6 +1,7 @@
 import React from 'react';
 import { USER_INFO, PUBLICATIONS } from '../../data/portfolioData';
 import { useTheme } from '../../context/ThemeContext';
+import { ZoomableImage } from '../ZoomableImage';
 import {
   ArrowRight,
   BarChart3,
@@ -83,7 +84,6 @@ const QUICK_SAMPLES = [
 export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
   const { isDark } = useTheme();
   const [selectedQuickVariety, setSelectedQuickVariety] = React.useState<string>('Z');
-  const [avatarFailed, setAvatarFailed] = React.useState<boolean>(false);
   const paper = PUBLICATIONS[0];
 
   const card = isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-slate-300 shadow-sm';
@@ -106,7 +106,7 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12 min-w-0">
       {/* Intro Hero (2-column personal brand layout) */}
       <section className={`p-5 sm:p-8 rounded-2xl border space-y-6 min-w-0 overflow-hidden ${card}`}>
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6 min-w-0">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 lg:gap-10 min-w-0">
           <div className="space-y-3 min-w-0 flex-1">
             <p className={`text-xs font-mono font-semibold uppercase tracking-wider break-words ${accent}`}>
               Ethio Telecom · Tech Horizon CoE · Addis Ababa · MSc, AAU
@@ -122,31 +122,32 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({ onNavigate }) => {
             </p>
           </div>
 
-          <div className="shrink-0">
-            {!avatarFailed ? (
-              <img
-                src={USER_INFO.avatarUrl}
-                alt={USER_INFO.name}
-                width={160}
-                height={160}
-                loading="eager"
-                decoding="async"
-                onError={() => setAvatarFailed(true)}
-                className={`w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40 rounded-2xl object-cover border ${
-                  isDark ? 'border-slate-700 bg-slate-800' : 'border-slate-300 bg-slate-100'
-                }`}
-              />
-            ) : (
-              <div
-                aria-hidden="true"
-                className={`w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40 rounded-2xl border flex items-center justify-center font-serif text-3xl sm:text-4xl font-bold ${
-                  isDark ? 'border-slate-700 bg-slate-800 text-rose-300' : 'border-slate-300 bg-slate-100 text-rose-700'
-                }`}
-              >
-                AG
-              </div>
-            )}
-          </div>
+          <figure className="w-full max-w-xs md:max-w-none md:w-72 lg:w-[21rem] shrink-0 mx-auto md:mx-0">
+            <ZoomableImage
+              src="/assets/img/asfaw-flipchart.webp"
+              alt="Asfaw Gedamu standing beside a flip chart reading: Some people give you a job opportunity. Others give you a job of honor. If you've experienced both, you're lucky. If you provide the latter, you're a legend!"
+              width={832}
+              height={1173}
+              loading="eager"
+              decoding="async"
+              dialogLabel="Asfaw Gedamu flip-chart photo"
+              buttonLabel="Zoom flip-chart photo"
+              frameClassName={`aspect-[20/21] w-full rounded-2xl overflow-hidden border shadow-md ${
+                isDark ? 'border-slate-700 bg-slate-800' : 'border-slate-300 bg-slate-100'
+              }`}
+              className="w-full h-full object-cover object-top brightness-[1.03] contrast-[1.05] saturate-[1.06]"
+              fallback={
+                <div
+                  aria-hidden="true"
+                  className={`aspect-[20/21] w-full rounded-2xl border flex items-center justify-center font-serif text-5xl font-bold ${
+                    isDark ? 'border-slate-700 bg-slate-800 text-rose-300' : 'border-slate-300 bg-slate-100 text-rose-700'
+                  }`}
+                >
+                  AG
+                </div>
+              }
+            />
+          </figure>
         </div>
 
         {/* Interactive Quick-Compare Widget */}
